@@ -43,7 +43,6 @@ Source: docs/prd.md
 - [ ] AC3 — Une inscription avec un email déjà utilisé est refusée sans révéler d'autre information sur le compte existant.
 - [ ] AC4 — Une connexion avec les bons identifiants ouvre la session ; avec de mauvais identifiants, un message générique s'affiche.
 - [ ] AC5 — La déconnexion ferme la session : une page protégée redirige alors vers la connexion.
-- [ ] AC6 — Le fuseau horaire du navigateur est enregistré à l'inscription.
 
 ### Dependencies
 s01-legal-pages (lien vers les CGU dans le formulaire).
@@ -51,7 +50,8 @@ s01-legal-pages (lien vers les CGU dans le formulaire).
 ### Agentic notes
 Pas de vérification d'email, pas de connexion sociale (hors périmètre). Mot de passe jamais
 stocké en clair. Le fuseau enregistré sert à toutes les règles « jour local » (s06, s07, s10,
-s18) — voir question ouverte Q1. Données minimales (RGPD).
+s18) — voir question ouverte Q1. Il est enregistré à l'inscription et se vérifie par s06 AC1.
+Données minimales (RGPD).
 
 ## Story s03-password-reset — Mot de passe oublié
 Source: docs/prd.md
@@ -104,7 +104,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Créer une habit avec un nom l'ajoute à la liste des habits actives.
 - [ ] AC2 — Modifier le nom d'une habit met à jour la liste.
-- [ ] AC3 — Archiver une habit la retire de la liste des habits actives et conserve son historique.
+- [ ] AC3 — Archiver une habit la retire de la liste des habits actives.
 - [ ] AC4 — Un utilisateur ne voit et ne modifie que ses propres habits.
 
 ### Dependencies
@@ -129,6 +129,7 @@ Source: docs/prd.md
 - [ ] AC3 — Annuler une validation le jour même la remet à faire.
 - [ ] AC4 — Une validation d'un jour passé ne peut être ni créée ni annulée.
 - [ ] AC5 — L'historique d'une habit liste les jours validés.
+- [ ] AC6 — L'historique d'une habit archivée reste consultable.
 
 ### Dependencies
 s05-manage-habits.
@@ -267,7 +268,8 @@ s09-leave-group, s10-weekly-leaderboard, s11-activity-feed.
 
 ### Agentic notes
 Réutiliser les règles de départ de s09. RGPD : effacement réel, pas un simple drapeau.
-Le cas d'un abonnement actif est traité en s16 (suppression refusée tant qu'il n'est pas résilié).
+Le cas d'un abonnement actif : suppression refusée dès s14, acceptée en s16 une fois la
+résiliation programmée.
 
 ## Story s13-free-habit-limit — Limite de 3 habits en gratuit
 Source: docs/prd.md
@@ -302,14 +304,16 @@ Source: docs/prd.md
 - [ ] AC3 — Une notification dont la signature est invalide est rejetée et ne change rien.
 - [ ] AC4 — Un utilisateur premium peut créer plus de 3 habits actives.
 - [ ] AC5 — Le retour depuis la page de paiement, avant la notification, n'active pas le premium.
+- [ ] AC6 — Un utilisateur premium qui demande la suppression de son compte la voit refusée ; un message explique qu'il doit d'abord résilier son abonnement.
 
 ### Dependencies
-s13-free-habit-limit.
+s13-free-habit-limit, s12-delete-account.
 
 ### Agentic notes
 Risque (4) : intégration de paiement externe. Le statut ne vient que des notifications
 signées, jamais de l'URL de retour. Clés dans `.env.local`, mode test du prestataire en
-développement.
+développement. AC6 : l'app ne résilie jamais elle-même ; sans ce refus, un compte supprimé
+resterait prélevé jusqu'à s16. s16 assouplit la règle pour une résiliation programmée.
 
 ## Story s15-subscription-sync — Synchroniser échecs et annulations
 Source: docs/prd.md
@@ -344,7 +348,7 @@ Source: docs/prd.md
 - [ ] AC1 — Un utilisateur premium est redirigé vers l'espace client du prestataire depuis l'app.
 - [ ] AC2 — Un utilisateur gratuit ne voit pas cet accès.
 - [ ] AC3 — Le retour depuis l'espace client ramène l'utilisateur dans l'app.
-- [ ] AC4 — La suppression du compte (s12) est refusée tant que l'abonnement est actif sans résiliation programmée ; un message renvoie vers l'espace client.
+- [ ] AC4 — Le message de refus de suppression du compte (s14 AC6) renvoie vers l'espace client.
 - [ ] AC5 — Avec une résiliation programmée, la suppression du compte est acceptée.
 
 ### Dependencies
@@ -352,8 +356,8 @@ s15-subscription-sync, s12-delete-account.
 
 ### Agentic notes
 Aucune résiliation ni facturation dans l'app (hors périmètre) : l'app ne résilie jamais
-l'abonnement elle-même, y compris à la suppression du compte (décision F1 de
-`docs/reviews/stories.md`, option b).
+l'abonnement elle-même, y compris à la suppression du compte. Décision produit : la
+suppression d'un compte premium exige une résiliation programmée (refus posé en s14).
 
 ## Story s17-downgrade-freeze — Geler les habits en trop au downgrade
 Source: docs/prd.md
