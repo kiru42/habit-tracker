@@ -15,13 +15,14 @@ Avec la gamification (points, séries, classement du groupe), les étudiants att
 régularité d'au moins 60 % sur leurs habitudes. Seuil absolu assumé : pas de groupe témoin,
 aucune prétention causale.
 Signal :
-- Population : les membres des groupes du panel (critère de succès 2), inscrits depuis au moins 7 jours.
+- Population : les membres des groupes du panel (critère de succès 2) observés au moins 14 jours
+  sur les 4 semaines, de leur arrivée dans le groupe à la fin de la période ou à leur départ.
 - Taux par utilisateur sur les 4 semaines : validations faites / validations attendues.
 - Validations attendues : une par habit et par jour où l'habit est active, de sa création à
   son archivage ou à son gel par downgrade ; un membre qui quitte le panel ne compte que
   jusqu'à son départ.
 - Seuil : médiane des taux par utilisateur ≥ 60 %.
-- Source : un script versionné dans le repo, lu sur les données de production (pas d'écran).
+- Source : calcul reproductible sur les données de production (pas d'écran).
 
 **Non vérifiée avant de construire.**
 
@@ -41,18 +42,18 @@ None
 | Profil : nom affiché (dans le classement et le fil) | 1 | un champ modifiable |
 | Pages statiques CGU et politique de confidentialité | 1 | contenu statique |
 | Habits quotidiennes : créer, modifier, archiver | 2 | CRUD simple |
-| Valider une habit du jour, l'annuler le jour même, historique ; pas de validation rétroactive | 2 | une ligne par jour, liste |
+| Valider une habit du jour, l'annuler le jour même, historique ; pas de validation rétroactive | 2 | une validation par habit et par jour, liste |
 | Points & séries (streaks) | 3 | règles de calcul, jours manqués, jour local de l'utilisateur |
 | Groupe : créer, inviter par lien permanent, rejoindre, quitter, l'admin retire un membre ; un seul groupe par utilisateur, 10 membres max ; admin parti → rôle transféré au membre le plus ancien, groupe supprimé quand il n'a plus de membre | 4 | rôles admin / membre, transfert, limite |
-| Classement hebdomadaire du groupe (base : calculé à la consultation) — rang au taux de régularité de la semaine, points affichés sans départager ; semaine lundi–dimanche selon le jour local de chaque membre | 3 | agrégation par période et par fuseau |
-| Fil d'activité du groupe (base : affiché à la consultation) | 2 | liste des validations récentes |
-| Supprimer son compte et ses données | 2 | effacement en cascade, retrait du groupe, transfert d'admin |
+| Classement hebdomadaire du groupe (base : à jour à chaque ouverture de l'écran) — rang au taux de régularité de la semaine, points affichés sans départager ; semaine lundi–dimanche selon le jour local de chaque membre | 3 | agrégation par période et par fuseau |
+| Fil d'activité du groupe (base : à jour à chaque ouverture de l'écran) | 2 | liste des validations récentes |
+| Supprimer son compte et ses données | 2 | toutes ses données effacées, retrait du groupe, transfert d'admin |
 | Abonnement premium via Stripe Checkout : habits illimitées, mensuel, prix unique, sans essai | 4 | intégration paiement externe |
 | Webhooks Stripe : sync du statut d'abonnement (paiement, échec, annulation) | 4 | événements externes, signature, idempotence |
-| Gérer son abonnement via le Stripe Customer Portal (résilier, changer de carte, factures) | 4 | intégration externe, retour du statut par webhook |
-| Limite de 3 habits en gratuit + gestion du downgrade (habits en trop gelées) | 4 | droits selon l'abonnement, plusieurs états |
-| Rappels push : heure optionnelle par habit, dans le fuseau de l'utilisateur, envoyé seulement si l'habit n'est pas validée ; permission refusée → l'app fonctionne sans rappel et l'explique | 4 | Web Push, planification, fuseaux |
-| Temps réel : ajoute aux classement et fil de base leur mise à jour en direct (WebSocket, salons par groupe) | 5 | temps réel ; gardé car la visibilité immédiate du groupe porte l'hypothèse |
+| Gérer son abonnement via le Stripe Customer Portal (résilier, changer de carte, factures) | 3 | redirection vers un écran hébergé par Stripe ; le statut revient par les webhooks (ligne précédente) |
+| Limite de 3 habits en gratuit + gestion du downgrade (habits en trop gelées) | 4 | choix des habits gelées, effet sur séries, points et signal de l'hypothèse, réactivation au réabonnement, événements de paiement reçus dans le désordre |
+| Rappels push : heure optionnelle par habit, dans le fuseau de l'utilisateur, envoyé seulement si l'habit n'est pas validée ; permission refusée → l'app fonctionne sans rappel et l'explique | 4 | notification sur le téléphone depuis le navigateur, planification, fuseaux |
+| Temps réel : ajoute aux classement et fil de base leur mise à jour en direct pour les membres du groupe | 5 | temps réel ; gardé car la visibilité immédiate du groupe porte l'hypothèse |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -85,17 +86,17 @@ d'amis. Points, séries et classement hebdomadaire remplacent la motivation soli
 apps de suivi solo.
 
 ## Constraints
-- Développeur solo, stack maîtrisée : Node / Nest / React Router, pnpm
+- Développeur solo
 - Mobile-first : utilisable sur écran de téléphone dans un navigateur
 - Budget minimal : hébergement gratuit ou bas coût, aucun service à abonnement fixe requis
 - Dépendance externe : Stripe (Checkout, webhooks, Customer Portal), commission par transaction
 - RGPD : données personnelles d'étudiants (email, activité) — minimisation, suppression du compte possible
-- Aucun secret dans un fichier versionné (`.env.local`)
 - Délai : non fixé
 
 ## Success criteria
 1. Les 17 features du périmètre sont déployées en production, smoke test vert.
-2. Un premier panel réel : ≥ 3 groupes d'étudiants (≥ 3 membres chacun) actifs sur 4 semaines.
+2. Un premier panel réel : ≥ 3 groupes d'étudiants actifs sur 4 semaines. Un groupe est actif
+   s'il compte ≥ 3 membres ayant chacun au moins une validation chaque semaine des 4 semaines.
 3. Signal de l'hypothèse (défini plus haut) : médiane des taux de régularité par utilisateur
-   ≥ 60 % sur ces 4 semaines, calculée par le script versionné. Sous 60 % → hypothèse
+   ≥ 60 % sur ces 4 semaines. Sous 60 % → hypothèse
    réfutée, on revoit la gamification.
