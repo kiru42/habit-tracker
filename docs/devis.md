@@ -1,36 +1,38 @@
 # Devis · habit-tracker
 
-[À COMPLÉTER PAR XXX : comment répercuter au client le chiffrage d'un projet fait avec des agents (unité affichée, prix, mention de l'IA ou non).]
+Prix au forfait, sans jours-homme affichés. Le développement est assisté par des agents IA, avec une revue humaine à chaque étape (plan validé, revue avant chaque livraison). Le forfait reflète le travail réel avec IA, plus une marge pour les risques du paiement, du push et du temps réel.
 
-**Pour qui :** [À COMPLÉTER : le client, en une phrase — non indiqué dans le PRD]
+**Pour qui :** une association étudiante qui veut aider ses membres à tenir leurs habitudes (client fictif, exercice de formation).
 
 **Le projet :** une web app mobile-first où des étudiants qui procrastinent suivent leurs habitudes en petits groupes d'amis (3 à 10), avec points, séries et classement hebdomadaire.
 
 ## Ce qui est livré
 
-| Feature du PRD | Stories | Estimation (j-h sans IA · avec IA) |
-|---|---|---|
-| Fondation (hors grille) : stack, base de données, CI, environnements, déploiement, design system | — | 5 · 2 |
-| Compte : inscription / connexion par email, acceptation des CGU | s02-signup-login | 1 · 0,5 |
-| Mot de passe oublié par email | s03-password-reset | 1 · 0,5 |
-| Profil : nom affiché | s04-edit-display-name | 0,5 · 0,25 |
-| Pages statiques CGU et politique de confidentialité | s01-legal-pages | 0,5 · 0,25 |
-| Habits quotidiennes : créer, modifier, archiver | s05-manage-habits | 1 · 0,5 |
-| Valider une habit du jour, annuler, historique | s06-check-habit | 1 · 0,5 |
-| Points & séries | s07-points-streaks | 2 · 0,75 |
-| Groupe : créer, inviter, rejoindre, quitter, retirer, transfert d'admin | s08-create-join-group, s09-leave-group | 6 · 2,25 |
-| Classement hebdomadaire du groupe | s10-weekly-leaderboard | 2 · 0,75 |
-| Fil d'activité du groupe | s11-activity-feed | 1 · 0,5 |
-| Supprimer son compte et ses données | s12-delete-account | 1 · 0,5 |
-| Abonnement premium (page de paiement hébergée) | s14-subscribe-premium | 4 · 1,5 |
-| Notifications du prestataire de paiement : sync du statut | s15-subscription-sync | 4 · 1,5 |
-| Gérer son abonnement (espace client du prestataire) | s16-manage-subscription | 2 · 0,75 |
-| Limite de 3 habits en gratuit + gel au downgrade | s13-free-habit-limit, s17-downgrade-freeze | 5 · 2 |
-| Rappels push | s18-habit-reminders | 4 · 1,5 |
-| Temps réel : classement et fil en direct | s19-live-leaderboard, s20-live-feed | 6 · 2,25 |
-| **Total** | **20 stories + fondation** | **47 · 18,75** |
+| Feature du PRD | Stories |
+|---|---|
+| Fondation (hors grille) : stack, base de données, CI, environnements, déploiement, design system | — |
+| Compte : inscription / connexion par email, acceptation des CGU | s02-signup-login |
+| Mot de passe oublié par email | s03-password-reset |
+| Profil : nom affiché | s04-edit-display-name |
+| Pages statiques CGU et politique de confidentialité | s01-legal-pages |
+| Habits quotidiennes : créer, modifier, archiver | s05-manage-habits |
+| Valider une habit du jour, annuler, historique | s06-check-habit |
+| Points & séries | s07-points-streaks |
+| Groupe : créer, inviter, rejoindre, quitter, retirer, transfert d'admin | s08-create-join-group, s09-leave-group |
+| Classement hebdomadaire du groupe | s10-weekly-leaderboard |
+| Fil d'activité du groupe | s11-activity-feed |
+| Supprimer son compte et ses données | s12-delete-account |
+| Abonnement premium (page de paiement hébergée) | s14-subscribe-premium |
+| Notifications du prestataire de paiement : sync du statut | s15-subscription-sync |
+| Gérer son abonnement (espace client du prestataire) | s16-manage-subscription |
+| Limite de 3 habits en gratuit + gel au downgrade | s13-free-habit-limit, s17-downgrade-freeze |
+| Rappels push | s18-habit-reminders |
+| Temps réel : classement et fil en direct | s19-live-leaderboard, s20-live-feed |
+| **Total** | **20 stories + fondation** |
 
-**Montant :** [À COMPLÉTER PAR XXX : règle de conversion] **Délai :** [À COMPLÉTER PAR XXX : règle de conversion]
+**Montant :** 15 000 € HT, au forfait.
+
+**Délai :** 8 semaines à partir de la validation du devis. Ce délai compte environ 4 jours de développement par semaine, plus une marge pour les validations du client et les essais avec les prestataires (paiement, notifications).
 
 ## Ce qui est exclu
 
