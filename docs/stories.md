@@ -43,6 +43,7 @@ Source: docs/prd.md
 - [ ] AC3 — Une inscription avec un email déjà utilisé est refusée sans révéler d'autre information sur le compte existant.
 - [ ] AC4 — Une connexion avec les bons identifiants ouvre la session ; avec de mauvais identifiants, un message générique s'affiche.
 - [ ] AC5 — La déconnexion ferme la session : une page protégée redirige alors vers la connexion.
+- [ ] AC6 — Un utilisateur qui se connecte depuis un navigateur réglé sur un autre fuseau voit ensuite son jour local calculé dans ce nouveau fuseau.
 
 ### Dependencies
 s01-legal-pages (lien vers les CGU dans le formulaire).
@@ -50,7 +51,8 @@ s01-legal-pages (lien vers les CGU dans le formulaire).
 ### Agentic notes
 Pas de vérification d'email, pas de connexion sociale (hors périmètre). Mot de passe jamais
 stocké en clair. Le fuseau enregistré sert à toutes les règles « jour local » (s06, s07, s10,
-s18) — voir question ouverte Q1. Il est enregistré à l'inscription et se vérifie par s06 AC1.
+s18). Q1 tranchée : enregistré à l'inscription (vérifié par s06 AC1), mis à jour à chaque
+connexion (AC6).
 Données minimales (RGPD).
 
 ## Story s03-password-reset — Mot de passe oublié
@@ -147,16 +149,17 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Valider une habit ajoute les points du barème ; annuler la validation les retire.
-- [ ] AC2 — La série d'une habit compte les jours locaux consécutifs validés jusqu'à aujourd'hui (aujourd'hui non encore validé ne casse pas la série).
-- [ ] AC3 — Un jour local manqué remet la série de cette habit à zéro.
+- [ ] AC1 — Valider une habit ajoute 10 points au total affiché sur le profil ; annuler la validation les retire.
+- [ ] AC2 — Une habit validée les deux jours locaux précédents et pas encore aujourd'hui affiche une série de 2 sur le profil ; après sa validation du jour, le profil affiche 3.
+- [ ] AC3 — Une habit validée un jour local, puis non validée le lendemain, affiche une série de 0 sur le profil le surlendemain ; une validation ce jour-là la porte à 1.
 - [ ] AC4 — Le profil affiche le total de points et la série de chaque habit active.
 
 ### Dependencies
 s06-check-habit.
 
 ### Agentic notes
-Barème et définition exacte de la série : voir Q2. Calcul sur le jour local (Q1).
+Barème (Q2, tranchée) : 10 points par validation, sans bonus ; une série par habit. Calcul
+sur le jour local (Q1).
 
 ## Story s08-create-join-group — Créer un groupe et le rejoindre par lien
 Source: docs/prd.md
@@ -215,17 +218,18 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Le classement range les membres par taux de régularité de la semaine (validations faites / attendues), du plus haut au plus bas.
-- [ ] AC2 — Deux membres au même taux partagent le même rang ; les points sont affichés sans servir à départager.
-- [ ] AC3 — La semaine de chaque membre va du lundi au dimanche selon son jour local.
-- [ ] AC4 — Le classement est à jour à chaque ouverture de l'écran.
+- [ ] AC2 — Deux membres au même taux partagent le même rang ; les points gagnés dans la semaine (lundi–dimanche local) sont affichés sans servir à départager.
+- [ ] AC3 — Un membre dans le fuseau UTC-5 qui valide une habit le dimanche à 22 h, heure locale (lundi 3 h UTC), voit cette validation comptée dans le taux de la semaine qui se termine ; le lundi en heure locale, son taux de la nouvelle semaine ne la compte pas.
+- [ ] AC4 — Quand un membre valide une habit, un autre membre qui ouvre ensuite l'écran du classement voit le taux du premier mis à jour.
 - [ ] AC5 — Seuls les membres du groupe peuvent voir son classement.
+- [ ] AC6 — Un membre sans habit active sur la semaine apparaît en dernier, sans taux ni rang.
 
 ### Dependencies
 s07-points-streaks, s08-create-join-group.
 
 ### Agentic notes
-Validations attendues = une par habit active et par jour écoulé de la semaine (même règle que
-le signal, PRD). Un membre sans habit : taux à définir (Q3). Piège : membres dans des fuseaux
+Validations attendues = une par habit active et par jour de la semaine, du lundi au jour local en cours inclus (même règle que
+le signal, PRD). Un membre sans habit : AC6 (Q3, tranchée). Piège : membres dans des fuseaux
 différents.
 
 ## Story s11-activity-feed — Fil d'activité du groupe
@@ -239,7 +243,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Le fil liste les validations récentes des membres du groupe, la plus récente en premier, avec le nom affiché et l'habit.
 - [ ] AC2 — Une validation annulée disparaît du fil.
-- [ ] AC3 — Le fil est à jour à chaque ouverture de l'écran.
+- [ ] AC3 — Quand un membre valide une habit, un autre membre qui ouvre ensuite l'écran du fil voit cette validation en tête.
 - [ ] AC4 — Seuls les membres du groupe peuvent voir son fil.
 
 ### Dependencies
@@ -314,6 +318,8 @@ Risque (4) : intégration de paiement externe. Le statut ne vient que des notifi
 signées, jamais de l'URL de retour. Clés dans `.env.local`, mode test du prestataire en
 développement. AC6 : l'app ne résilie jamais elle-même ; sans ce refus, un compte supprimé
 resterait prélevé jusqu'à s16. s16 assouplit la règle pour une résiliation programmée.
+État transitoire accepté : entre s14 et s16, un premium ne peut pas supprimer son compte ;
+s14, s15 et s16 sont livrées avant l'ouverture au panel.
 
 ## Story s15-subscription-sync — Synchroniser échecs et annulations
 Source: docs/prd.md
@@ -324,10 +330,11 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Une notification d'échec de paiement met à jour le statut de l'abonnement selon la règle définie (Q5).
+- [ ] AC1 — Après une notification d'échec de paiement, le compte reste premium tant que le prestataire relance ; à l'annulation définitive, il repasse en gratuit.
 - [ ] AC2 — Une notification d'annulation fait repasser le compte en gratuit à la fin de la période payée.
 - [ ] AC3 — Une même notification reçue deux fois ne produit qu'un seul effet.
 - [ ] AC4 — Des notifications reçues dans le désordre aboutissent au statut correspondant au dernier état réel.
+- [ ] AC5 — Une notification qui vise un compte supprimé est acceptée comme reçue par le prestataire et ne produit aucun effet.
 
 ### Dependencies
 s14-subscribe-premium.
@@ -346,7 +353,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Un utilisateur premium est redirigé vers l'espace client du prestataire depuis l'app.
-- [ ] AC2 — Un utilisateur gratuit ne voit pas cet accès.
+- [ ] AC2 — Un utilisateur qui n'a jamais été abonné ne voit pas cet accès ; un ex-premium repassé en gratuit le voit toujours, pour ses factures.
 - [ ] AC3 — Le retour depuis l'espace client ramène l'utilisateur dans l'app.
 - [ ] AC4 — Le message de refus de suppression du compte (s14 AC6) renvoie vers l'espace client.
 - [ ] AC5 — Avec une résiliation programmée, la suppression du compte est acceptée.
@@ -368,11 +375,13 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Au passage en gratuit avec plus de 3 habits actives, seules 3 restent actives ; les autres sont gelées selon la règle définie (Q4).
+- [ ] AC1 — Au passage en gratuit avec plus de 3 habits actives, les 3 plus anciennes (date de création) restent actives et les autres apparaissent comme gelées.
 - [ ] AC2 — Une habit gelée ne peut pas être validée et ne compte pas dans les validations attendues.
 - [ ] AC3 — Le gel ne casse pas la série et ne retire aucun point.
 - [ ] AC4 — Au réabonnement, les habits gelées redeviennent actives.
 - [ ] AC5 — Une habit gelée conserve son historique.
+- [ ] AC6 — Un utilisateur gratuit avec 3 habits actives et des habits gelées archive une habit active : aucune habit gelée ne redevient active, et il peut créer une nouvelle habit.
+- [ ] AC7 — Une habit gelée peut être archivée mais pas renommée.
 
 ### Dependencies
 s15-subscription-sync, s07-points-streaks.
@@ -415,7 +424,7 @@ Source: docs/prd.md
 - [ ] AC1 — Quand un membre valide ou annule une habit, le classement ouvert par les autres membres du groupe se met à jour sans recharger.
 - [ ] AC2 — Un utilisateur ne reçoit que les mises à jour de son propre groupe.
 - [ ] AC3 — Un membre qui quitte ou est retiré du groupe cesse de recevoir ses mises à jour.
-- [ ] AC4 — Après une coupure de connexion, le classement se resynchronise.
+- [ ] AC4 — Une validation faite par un membre pendant la coupure de connexion d'un autre membre apparaît dans le classement ouvert de ce dernier dès le retour de la connexion, sans recharger.
 
 ### Dependencies
 s10-weekly-leaderboard, s09-leave-group.
@@ -445,8 +454,8 @@ Réutilise la brique temps réel de s19. Pas de notification quand un ami valide
 
 ## Questions ouvertes (à trancher avant le plan de la story concernée)
 
-- **Q1 (s02, s06)** — Fuseau : celui du navigateur à l'inscription seulement, ou mis à jour à chaque connexion ? Proposition : mis à jour à la connexion.
-- **Q2 (s07)** — Barème de points et série : combien de points par validation ? Série par habit ou globale (toutes les habits du jour) ? Proposition : 10 points par validation, série par habit.
-- **Q3 (s10)** — Membre sans habit active sur la semaine : absent du classement ou à 0 % ? Proposition : affiché en dernier, sans taux.
-- **Q4 (s17)** — Quelles habits restent actives au downgrade ? Proposition : l'utilisateur choisit ; à défaut, les 3 plus anciennes.
-- **Q5 (s15)** — Échec de paiement : premium conservé pendant les relances du prestataire, puis gratuit à l'annulation définitive ? Proposition : oui.
+- **Q1 (s02, s06)** — Tranchée : fuseau du navigateur enregistré à l'inscription, mis à jour à chaque connexion (s02 AC6).
+- **Q2 (s07)** — Tranchée : 10 points par validation, sans bonus ; série par habit (s07 AC1).
+- **Q3 (s10)** — Tranchée : affiché en dernier, sans taux ni rang (s10 AC6).
+- **Q4 (s17)** — Tranchée : les 3 plus anciennes restent actives, sans choix de l'utilisateur (s17 AC1).
+- **Q5 (s15)** — Tranchée : premium conservé pendant les relances, gratuit à l'annulation définitive (s15 AC1).
