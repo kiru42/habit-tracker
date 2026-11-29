@@ -1,76 +1,90 @@
 # Revue des stories — habit-tracker
 
-> Revue à contexte neuf de `docs/stories.md` par rapport à `docs/prd.md`, sans intent lié. Chaque problème est classé : critical / major / minor.
+> Relecture à contexte neuf de `docs/stories.md`, comparé à `docs/prd.md`. Aucun intent n'est lié. Chaque problème est classé critical, major ou minor.
 
 Sources relues :
-- `docs/prd.md` tel qu'il est sur le disque. Il est propre dans le working tree, et `docs/stories.md` cite le commit `c7afd05` comme source. Faute d'accès shell, le relecteur n'a pas pu vérifier par `git log` qu'aucun commit postérieur à `c7afd05` n'a modifié le PRD. Les messages des commits récents (`928dd39` à `4d66571`) ne portent que sur les stories, leur revue et le chiffrage.
-- `docs/stories.md` tel qu'il est sur le disque, avec ses modifications non commitées (HEAD `4d66571`).
-- Aucun intent : `docs/intents/` n'existe pas et les 20 stories portent toutes `Source: docs/prd.md`. Aucune source n'est inaccessible.
-- Pour suivre les problèmes déjà signalés, la revue précédente `docs/reviews/stories.md` a aussi été lue.
+- `docs/prd.md` au commit `9999331` sur `main`, working tree propre. `docs/stories.md` cite `c7afd05` comme source. Le relecteur n'a pas pu vérifier avec `git log` que le PRD n'a pas changé depuis `c7afd05`. Les messages des commits récents (`e371c05` à `9999331`) ne parlent que des stories, de leur revue, du chiffrage, du devis et des lots. Le PRD présent est cohérent avec les stories : 17 features, et les exclusions sont respectées.
+- `docs/stories.md` au commit `9999331` : 20 stories, toutes avec `Source: docs/prd.md`.
+- Intents : aucun. `docs/intents/` n'existe pas, ce qui est normal au cadrage initial. Aucune source n'est inaccessible.
+- La revue précédente (`docs/reviews/stories.md`) a aussi été relue, pour suivre les points qu'elle avait relevés.
 
 ## Couverture du périmètre
 | Feature du PRD | Couverte par | OK ? |
 |---|---|---|
-| Compte : inscription / connexion par email, CGU | s02-signup-login | OK |
-| Mot de passe oublié par email | s03-password-reset | OK |
-| Profil : nom affiché | s02 (saisie), s04-edit-display-name (modification) | OK |
-| Pages CGU et politique de confidentialité | s01-legal-pages | OK |
-| Habits quotidiennes : créer, modifier, archiver | s05-manage-habits | OK |
-| Valider, annuler le jour même, historique, pas de validation rétroactive | s06-check-habit (AC1 à AC6) | OK |
-| Points et séries (jours manqués, jour local) | s07-points-streaks | OK |
-| Groupe : créer, lien permanent, rejoindre, 1 groupe, 10 max | s08-create-join-group | OK |
-| Groupe : quitter, retrait par l'admin, transfert d'admin, suppression du groupe vide | s09-leave-group | OK |
-| Classement hebdo (taux, ex-aequo, points sans départage, lundi–dimanche local, à jour à l'ouverture) | s10-weekly-leaderboard | OK |
-| Fil d'activité (à jour à l'ouverture) | s11-activity-feed | OK |
-| Supprimer son compte et ses données | s12-delete-account (cas premium : s14 AC6, s16 AC4-AC5) | OK |
-| Premium via la page hébergée, mensuel, prix unique, sans essai | s14-subscribe-premium | OK |
-| Notifications du prestataire : paiement, échec, annulation | s14 (paiement, signature), s15-subscription-sync (échec, annulation, idempotence, ordre) | OK |
-| Gérer son abonnement via l'espace client | s16-manage-subscription | OK |
-| Limite de 3 habits en gratuit et downgrade (gel, séries, points, signal, réactivation, désordre) | s13-free-habit-limit, s17-downgrade-freeze (désordre : s15 AC4) | OK |
-| Rappels push (heure optionnelle, fuseau, non validée, permission refusée) | s18-habit-reminders | OK |
-| Temps réel du classement et du fil | s19-live-leaderboard (4), s20-live-feed (3) : la feature notée 5 est découpée | OK |
+| Compte : inscription / connexion par email, CGU | s02-signup-login | ✅ |
+| Mot de passe oublié par email | s03-password-reset | ✅ |
+| Profil : nom affiché | s02 (saisie), s04-edit-display-name (modification) | ✅ |
+| Pages CGU et politique de confidentialité | s01-legal-pages | ✅ |
+| Habits quotidiennes : créer, modifier, archiver | s05-manage-habits | ✅ |
+| Valider, annuler le jour même, historique, pas de rétroactif | s06-check-habit | ✅ |
+| Points et séries (jours manqués, jour local) | s07-points-streaks | ✅ |
+| Groupe : créer, lien permanent, rejoindre, 1 groupe, 10 max | s08-create-join-group | ✅ |
+| Groupe : quitter, retrait par l'admin, transfert d'admin, groupe vide supprimé | s09-leave-group | ✅ |
+| Classement hebdo (taux, ex-aequo, points sans départage, lundi–dimanche local, à jour à l'ouverture) | s10-weekly-leaderboard | ✅ |
+| Fil d'activité (à jour à l'ouverture) | s11-activity-feed | ✅ |
+| Supprimer son compte et ses données | s12-delete-account (cas premium : s14 AC6, s16 AC4-AC5) | ✅ |
+| Premium via la page hébergée, mensuel, prix unique, sans essai | s14-subscribe-premium | ✅ |
+| Notifications du prestataire (paiement, échec, annulation) | s14 (paiement, signature), s15-subscription-sync (échec, annulation, idempotence, ordre, compte supprimé) | ✅ |
+| Gérer son abonnement via l'espace client | s16-manage-subscription | ✅ |
+| Limite de 3 habits en gratuit et downgrade (gel, séries, points, signal, réactivation, désordre) | s13-free-habit-limit, s17-downgrade-freeze (désordre : s15 AC4) | ✅ |
+| Rappels push (heure optionnelle, fuseau, non validée, permission refusée) | s18-habit-reminders | ✅ |
+| Temps réel du classement et du fil | s19-live-leaderboard (4) + s20-live-feed (3) : la feature notée 5 est découpée | ✅ |
 
-- [x] Chaque feature du tableau « In scope (core loop) » est livrée par au moins une story. Les 17 features citées au critère de succès 1 sont toutes couvertes.
+- [x] Chaque feature du tableau « In scope (core loop) » est livrée par au moins une story. Les 17 features du critère de succès 1 sont toutes couvertes.
 - [x] Intents liés : sans objet, aucun n'est lié.
 
-Le calcul du signal de l'hypothèse est sorti des stories et passe par `/ztp-chore`. C'est cohérent : il ne change aucun comportement du produit. Les dates dont il a besoin sont conservées : création et archivage (s05), arrivée et départ (s09), gel et dégel (s17).
+Le calcul du signal de l'hypothèse est sorti des stories et passe par `/ztp-chore`. C'est cohérent : le PRD le définit comme un calcul sur les données de production, sans écran. Les dates dont il a besoin sont conservées : création et archivage (s05), arrivée et départ (s09), gel et dégel (s17).
 
 ## Hors périmètre
-- [x] Aucune exclusion du PRD n'est modifiée, donc aucun intent n'est requis.
-  - Le lien d'invitation reste sans régénération ni expiration (s08).
-  - Le groupe n'est jamais supprimé par l'admin, seulement quand il est vide (s09 AC4).
-  - Il n'y a ni résiliation ni facturation dans l'app (s16).
-  - Il n'y a ni notification quand un ami valide, ni commentaire ou réaction (s11, s20).
-  - Il n'y a ni vérification d'email ni connexion sociale (s02).
+- [x] Aucune exclusion du PRD n'est modifiée, donc aucun intent n'est requis :
+  - le lien d'invitation reste permanent (s08) ;
+  - l'admin ne peut pas supprimer le groupe (s09 AC4 : suppression seulement quand le groupe est vide) ;
+  - il n'y a ni résiliation ni facturation dans l'app (s16) ;
+  - il n'y a ni notification quand un ami valide, ni commentaire ou réaction (s11, s20) ;
+  - il n'y a ni vérification d'email ni connexion sociale (s02).
 - [x] Aucune story ne dépasse le périmètre.
-  - La règle « suppression d'un compte premium seulement après une résiliation programmée » (s14 AC6, s16 AC5) restreint une feature du périmètre sans réintroduire d'exclusion. Elle est notée comme décision produit.
-  - Q4 (les 3 plus anciennes restent actives, sans choix de l'utilisateur) est une lecture admissible de « choix des habits gelées » dans le PRD, et elle est tranchée explicitement.
+  - La règle « un compte premium ne peut être supprimé qu'après une résiliation programmée » (s14 AC6, s16 AC5) restreint une feature du périmètre sans réintroduire d'exclusion. Elle découle de l'exclusion « résiliation hors app ».
+  - s16 AC2 (un ex-premium garde l'accès à l'espace client pour ses factures) reste dans « Gérer son abonnement ».
 
 ## Qualité des stories
-- [x] Chaque story est une tranche livrable de bout en bout. Aucune n'est une couche technique : s19 installe la brique temps réel à l'intérieur d'une valeur utilisateur.
-- [x] Chaque critère d'acceptation peut devenir un test. Les critères liés aux fuseaux sont concrets (s10 AC3 avec UTC-5, s06 « hors UTC »). Restent deux imprécisions de test, voir problèmes 4 et 6.
-- [x] Les agentic notes sont présentes et utiles : minuit local, concurrence sur la limite de 10, signature, idempotence, ordre des événements, dates à conserver pour le signal.
-- [x] La complexité est notée sur chaque story. Il ne reste aucun 5 non découpé. Chaque 4 (s09, s14, s15, s17, s18, s19) énonce son risque.
+- [x] Chaque story est une tranche livrable de bout en bout, aucune n'est une couche technique. s19 installe la brique temps réel à l'intérieur d'une valeur utilisateur.
+- [x] Chaque critère d'acceptation peut devenir un test. Les critères liés au temps et aux fuseaux sont concrets (s02 AC6, s06, s10 AC3 avec UTC-5 : l'exemple est juste). Restent de petites imprécisions, voir les constats 1 à 3.
+- [x] Les agentic notes sont présentes et utiles : minuit local, concurrence sur la limite de 10, signature, idempotence, ordre des événements, dates à conserver, état transitoire entre s14 et s16.
+- [x] La complexité est notée sur chaque story, il ne reste aucun 5. Chaque 4 (s09, s14, s15, s17, s18, s19) énonce son risque.
 
 ## La liste dans son ensemble
-- [x] L'ordre des dépendances s'exécute de haut en bas, sans cycle. Toutes les dépendances déclarées pointent vers des stories antérieures (s12 vers s09/s10/s11, s14 vers s12/s13, s16 vers s12/s15, s17 vers s07/s15, s18 vers s06/s17, s19 vers s09/s10, s20 vers s11/s19). Les mentions vers l'avant (s02 vers s06/s18, s13 vers s14/s17, s12 vers s14/s16) sont informatives et ne supposent aucun travail encore à venir.
+- [x] L'ordre des dépendances s'exécute de haut en bas, sans cycle. Toutes les dépendances déclarées pointent vers des stories antérieures. Les mentions vers l'avant (s02 vers s06/s18, s12 vers s14/s16, s13 vers s14/s17) sont informatives et ne supposent aucun travail encore à venir. s17 AC2 agit sur le classement (s10), qui lui est acquis par transitivité (s15 → s14 → s12 → s10).
 - [x] Les ids s01 à s20 sont bien formés (`s<number>-<slug>`), uniques et courts.
-- [x] Pas de chevauchement. La suppression de compte est répartie en séquence entre s12, s14 et s16, et les notifications entre s14 et s15. s13 et s14 AC4 sont complémentaires : la limite, puis sa levée.
+- [x] Pas de chevauchement :
+  - la suppression de compte est répartie en séquence entre s12, s14 et s16 ;
+  - les notifications du prestataire sont réparties entre s14 et s15 ;
+  - la limite (s13) et sa levée (s14 AC4) sont complémentaires, de même que la limite et le gel (s17 AC6).
 
-## Problèmes relevés
-1. **minor — s14 / s16 (fenêtre transitoire), en partie traité.** Entre s14 et s16, un utilisateur premium voit sa suppression de compte refusée sans avoir encore accès à l'espace client pour résilier. Avant s15, une résiliation n'est même pas synchronisée. La note de s14 reconnaît désormais la séquence (« s16 assouplit la règle »), mais elle ne dit pas que ce blocage, gênant pour le RGPD, est accepté tant que le produit n'est pas ouvert au panel.
-2. **minor — s15, toujours ouvert.** s16 AC5 permet de supprimer un compte dont l'abonnement court jusqu'à la fin de la période. Les notifications qui arrivent ensuite (annulation effective, éventuel échec) visent alors un compte effacé. Aucun critère ni aucune note ne dit qu'elles doivent être acceptées sans effet ni erreur.
-3. **minor — s16 AC2, toujours ouvert.** Un ex-premium repassé en gratuit perd l'accès à l'espace client, donc à ses anciennes factures. Le PRD ne tranche pas ce cas. Il faut confirmer que c'est voulu.
-4. **minor — s10 AC2, toujours ouvert.** On ne sait toujours pas quels points sont affichés : ceux de la semaine ou le total du profil (s07). Le test reste ambigu.
-5. **minor — s02 / Q1, toujours ouvert.** Q1 n'est pas tranchée, et sa proposition est « fuseau mis à jour à la connexion ». Si elle est retenue, aucun critère de s02 ne couvre cette mise à jour : seul l'enregistrement à l'inscription est vérifié, via s06 AC1.
-6. **minor — s10 AC1 / notes (nouveau).** « Une par habit active et par jour écoulé de la semaine » ne dit pas si le jour local en cours compte. S'il ne compte pas, une validation du jour (AC4) fait monter le numérateur sans le dénominateur, et le taux peut dépasser 100 %. Il faut préciser si le jour en cours est inclus.
-7. **minor — s17 / s13 (nouveau).** On ne sait pas comment une habit gelée interagit avec la limite et l'archivage. Le PRD ne tranche aucune de ces trois questions, donc chaque story risque de les trancher seule :
-   - une habit gelée compte-t-elle dans la limite de 3 (s13 AC2 ne parle que des archivées) ?
-   - peut-elle être archivée ou renommée ?
-   - si l'utilisateur archive une habit active, une habit gelée reprend-elle sa place ?
+Suivi de la revue précédente : les sept constats minor sont traités.
+- n° 1 : la note de s14 accepte l'état transitoire.
+- n° 2 : s15 AC5.
+- n° 3 : s16 AC2.
+- n° 4 : s10 AC2 (« points gagnés dans la semaine »).
+- n° 5 : s02 AC6 et Q1 tranchée.
+- n° 6 : note de s10 (« jour local en cours inclus »).
+- n° 7 : s17 AC6 et AC7.
+
+## Constats
+1. **minor — s17 AC3.** « Le gel ne casse pas la série » ne dit pas ce que la série devient après la réactivation. Deux questions restent ouvertes :
+   - les jours passés gelés comptent-ils comme manqués ?
+   - la série reprend-elle sa valeur d'avant le gel ?
+
+   Le test dépend de cette lecture, et s07 AC3 (un jour manqué remet la série à 0) pourrait le contredire. Il faut préciser le résultat attendu au réabonnement.
+2. **minor — s20.** s19 a deux critères qui manquent pour le fil :
+   - s19 AC3 : un membre parti ou retiré cesse de recevoir les mises à jour ;
+   - s19 AC4 : rattrapage au retour de la connexion.
+
+   s20 AC3 ne couvre l'arrêt après le départ que par déduction (« son propre groupe »). Si la brique de s19 ne coupe pas l'abonnement du fil, un membre retiré pourrait continuer à voir les validations du groupe. Il vaut mieux l'écrire en critère.
+3. **minor — s11 AC1 / notes.** Le nombre d'éléments du fil (« une limite raisonnable ») et ce que veut dire « récentes » ne sont pas fixés. AC1 reste testable sur l'ordre et le contenu, mais la borne sera décidée par l'implémentation sans arbitrage produit. Fixer un nombre rendrait le critère exact.
+4. **minor — sources.** `docs/stories.md` cite le PRD au commit `c7afd05`, la revue porte sur `9999331`. Le relecteur n'a pas pu prouver que le PRD est resté identique entre les deux. Rien ne l'indique, et le contenu actuel est entièrement couvert.
 
 ## Verdict
-Aucun problème critical ni major. La couverture est complète, il n'y a aucune fuite hors périmètre et l'ordre est exécutable. Les cinq problèmes minor de la revue précédente restent ouverts (le n° 1 est en partie traité), et deux nouveaux s'y ajoutent (n° 6 et 7). Mieux vaut les trancher avant le plan des stories concernées : s10, s15, s16, s17 et s02 (Q1).
+Aucun problème critical ni major. La couverture des 17 features est complète, il n'y a aucune fuite hors périmètre, l'ordre est exécutable et il ne reste aucun 5. Les quatre constats minor sont à trancher avant le plan des stories concernées : s17, s20 et s11.
 
 Max severity: minor
 Stories ready: yes
