@@ -1,0 +1,446 @@
+# User Stories — habit-tracker
+
+> One story = one shippable slice, written to be executed by an agent.
+> Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
+
+Source de toutes les stories : `docs/prd.md` (commit `c7afd05`).
+
+Hors stories : le calcul du signal de l'hypothèse (PRD, « Hypothesis to verify ») ne change
+aucun comportement du produit ; il passe par `/ztp-chore` une fois les données de validation
+en place (après s06, s17).
+
+## Story s01-legal-pages — Pages CGU et politique de confidentialité
+Source: docs/prd.md
+
+**As a** visiteur **I want** lire les CGU et la politique de confidentialité **so that** je sache à quoi je m'engage avant de créer un compte.
+
+### Complexity
+1
+
+### Acceptance criteria
+- [ ] AC1 — La page CGU est accessible sans être connecté et affiche son contenu.
+- [ ] AC2 — La page politique de confidentialité est accessible sans être connecté et affiche son contenu.
+- [ ] AC3 — Les deux pages sont liées depuis le pied de page de toutes les pages publiques.
+
+### Dependencies
+Aucune.
+
+### Agentic notes
+Contenu statique en français. Texte juridique fourni par le membre ; un texte provisoire
+clairement marqué comme tel suffit pour livrer. Mobile-first.
+
+## Story s02-signup-login — Inscription et connexion par email
+Source: docs/prd.md
+
+**As a** étudiant **I want** créer un compte avec mon email et me connecter **so that** je retrouve mes habits sur mon téléphone.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Une inscription avec email valide, mot de passe, nom affiché et CGU acceptées crée le compte et connecte l'utilisateur.
+- [ ] AC2 — Une inscription sans acceptation des CGU est refusée et ne crée aucun compte.
+- [ ] AC3 — Une inscription avec un email déjà utilisé est refusée sans révéler d'autre information sur le compte existant.
+- [ ] AC4 — Une connexion avec les bons identifiants ouvre la session ; avec de mauvais identifiants, un message générique s'affiche.
+- [ ] AC5 — La déconnexion ferme la session : une page protégée redirige alors vers la connexion.
+- [ ] AC6 — Le fuseau horaire du navigateur est enregistré à l'inscription.
+
+### Dependencies
+s01-legal-pages (lien vers les CGU dans le formulaire).
+
+### Agentic notes
+Pas de vérification d'email, pas de connexion sociale (hors périmètre). Mot de passe jamais
+stocké en clair. Le fuseau enregistré sert à toutes les règles « jour local » (s06, s07, s10,
+s18) — voir question ouverte Q1. Données minimales (RGPD).
+
+## Story s03-password-reset — Mot de passe oublié
+Source: docs/prd.md
+
+**As a** utilisateur **I want** réinitialiser mon mot de passe par email **so that** je récupère mon compte.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Une demande pour un email existant envoie un lien de réinitialisation ; pour un email inconnu, la réponse affichée est identique et aucun email n'est envoyé.
+- [ ] AC2 — Le lien permet de définir un nouveau mot de passe, qui permet ensuite de se connecter.
+- [ ] AC3 — Un lien déjà utilisé est refusé.
+- [ ] AC4 — Un lien expiré est refusé.
+
+### Dependencies
+s02-signup-login.
+
+### Agentic notes
+Jeton à usage unique, durée de validité courte. Envoi d'email : prestataire à choisir à
+l'architecture (budget minimal). Ne pas révéler l'existence d'un compte.
+
+## Story s04-edit-display-name — Modifier son nom affiché
+Source: docs/prd.md
+
+**As a** utilisateur **I want** modifier mon nom affiché **so that** mon groupe me reconnaisse dans le classement et le fil.
+
+### Complexity
+1
+
+### Acceptance criteria
+- [ ] AC1 — Un nouveau nom valide est enregistré et affiché sur le profil.
+- [ ] AC2 — Un nom vide est refusé et l'ancien nom est conservé.
+
+### Dependencies
+s02-signup-login.
+
+### Agentic notes
+Le nom est saisi à l'inscription (s02) ; cette story ajoute seulement sa modification.
+Le classement et le fil (s10, s11) lisent ce nom.
+
+## Story s05-manage-habits — Créer, modifier, archiver ses habits
+Source: docs/prd.md
+
+**As a** utilisateur **I want** gérer mes habits quotidiennes **so that** je suive ce que je veux installer.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Créer une habit avec un nom l'ajoute à la liste des habits actives.
+- [ ] AC2 — Modifier le nom d'une habit met à jour la liste.
+- [ ] AC3 — Archiver une habit la retire de la liste des habits actives et conserve son historique.
+- [ ] AC4 — Un utilisateur ne voit et ne modifie que ses propres habits.
+
+### Dependencies
+s02-signup-login.
+
+### Agentic notes
+Habits quotidiennes uniquement (hebdo hors périmètre). Pas de limite ici : elle arrive en
+s13. La date de création et d'archivage compte pour les validations attendues du signal :
+les conserver.
+
+## Story s06-check-habit — Valider une habit du jour
+Source: docs/prd.md
+
+**As a** utilisateur **I want** valider mes habits du jour et voir mon historique **so that** je suive ma régularité.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Valider une habit active pour le jour local de l'utilisateur l'affiche comme faite aujourd'hui.
+- [ ] AC2 — Une habit ne peut être validée qu'une fois par jour local.
+- [ ] AC3 — Annuler une validation le jour même la remet à faire.
+- [ ] AC4 — Une validation d'un jour passé ne peut être ni créée ni annulée.
+- [ ] AC5 — L'historique d'une habit liste les jours validés.
+
+### Dependencies
+s05-manage-habits.
+
+### Agentic notes
+« Jour local » = date dans le fuseau de l'utilisateur, jamais la date du serveur. Piège :
+minuit local ≠ minuit UTC ; tester un utilisateur hors UTC.
+
+## Story s07-points-streaks — Points et séries
+Source: docs/prd.md
+
+**As a** utilisateur **I want** gagner des points et voir mes séries **so that** je sois motivé à rester régulier.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Valider une habit ajoute les points du barème ; annuler la validation les retire.
+- [ ] AC2 — La série d'une habit compte les jours locaux consécutifs validés jusqu'à aujourd'hui (aujourd'hui non encore validé ne casse pas la série).
+- [ ] AC3 — Un jour local manqué remet la série de cette habit à zéro.
+- [ ] AC4 — Le profil affiche le total de points et la série de chaque habit active.
+
+### Dependencies
+s06-check-habit.
+
+### Agentic notes
+Barème et définition exacte de la série : voir Q2. Calcul sur le jour local (Q1).
+Une habit gelée (s17) ne doit pas casser sa série pendant le gel — à prévoir dans la règle.
+
+## Story s08-create-join-group — Créer un groupe et le rejoindre par lien
+Source: docs/prd.md
+
+**As a** étudiant **I want** créer un groupe et y inviter mes amis par un lien **so that** on se motive ensemble.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Créer un groupe en fait l'admin et génère un lien d'invitation permanent.
+- [ ] AC2 — Un utilisateur connecté qui ouvre le lien rejoint le groupe comme membre.
+- [ ] AC3 — Un visiteur non connecté qui ouvre le lien est invité à se connecter ou s'inscrire, puis rejoint le groupe.
+- [ ] AC4 — Un utilisateur déjà dans un groupe ne peut ni en créer ni en rejoindre un autre.
+- [ ] AC5 — Rejoindre un groupe de 10 membres est refusé avec un message.
+- [ ] AC6 — Un membre voit la liste des membres de son groupe avec leur nom affiché et leur rôle.
+
+### Dependencies
+s02-signup-login.
+
+### Agentic notes
+Lien non devinable, sans expiration ni régénération (hors périmètre). Piège : deux
+utilisateurs qui rejoignent en même temps un groupe de 9 — la limite doit tenir.
+
+## Story s09-leave-group — Quitter un groupe, retirer un membre, transfert d'admin
+Source: docs/prd.md
+
+**As a** membre ou admin **I want** quitter le groupe ou en retirer un membre **so that** le groupe reste celui de personnes qui jouent le jeu.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un membre qui quitte le groupe n'en fait plus partie et peut en rejoindre un autre.
+- [ ] AC2 — L'admin peut retirer un membre ; un simple membre ne le peut pas.
+- [ ] AC3 — Quand l'admin quitte le groupe, le rôle d'admin passe au membre le plus ancien.
+- [ ] AC4 — Quand le dernier membre quitte, le groupe est supprimé et son lien ne fonctionne plus.
+- [ ] AC5 — Un membre retiré n'accède plus aux pages du groupe.
+
+### Dependencies
+s08-create-join-group.
+
+### Agentic notes
+Risque (4) : autorisation admin/membre et transitions d'état concurrentes (admin qui part
+pendant qu'un membre est retiré). « Plus ancien » = date d'arrivée dans le groupe. Ces règles
+de transfert sont réutilisées par s12. Le signal compte un membre jusqu'à son départ : garder
+la date de départ.
+
+## Story s10-weekly-leaderboard — Classement hebdomadaire du groupe
+Source: docs/prd.md
+
+**As a** membre **I want** voir le classement de mon groupe sur la semaine **so that** je compare ma régularité à celle de mes amis.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Le classement range les membres par taux de régularité de la semaine (validations faites / attendues), du plus haut au plus bas.
+- [ ] AC2 — Deux membres au même taux partagent le même rang ; les points sont affichés sans servir à départager.
+- [ ] AC3 — La semaine de chaque membre va du lundi au dimanche selon son jour local.
+- [ ] AC4 — Le classement est à jour à chaque ouverture de l'écran.
+- [ ] AC5 — Seuls les membres du groupe peuvent voir son classement.
+
+### Dependencies
+s07-points-streaks, s08-create-join-group.
+
+### Agentic notes
+Validations attendues = une par habit active et par jour écoulé de la semaine (même règle que
+le signal, PRD). Un membre sans habit : taux à définir (Q3). Piège : membres dans des fuseaux
+différents.
+
+## Story s11-activity-feed — Fil d'activité du groupe
+Source: docs/prd.md
+
+**As a** membre **I want** voir les validations récentes de mon groupe **so that** je voie que les autres avancent.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Le fil liste les validations récentes des membres du groupe, la plus récente en premier, avec le nom affiché et l'habit.
+- [ ] AC2 — Une validation annulée disparaît du fil.
+- [ ] AC3 — Le fil est à jour à chaque ouverture de l'écran.
+- [ ] AC4 — Seuls les membres du groupe peuvent voir son fil.
+
+### Dependencies
+s06-check-habit, s08-create-join-group.
+
+### Agentic notes
+Nombre d'éléments affichés : une limite raisonnable, sans pagination. Pas de commentaires
+ni réactions (hors périmètre).
+
+## Story s12-delete-account — Supprimer son compte
+Source: docs/prd.md
+
+**As a** utilisateur **I want** supprimer mon compte et mes données **so that** plus rien ne reste de moi dans l'app.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Après confirmation, le compte, les habits, les validations et les points de l'utilisateur sont effacés et la session est fermée.
+- [ ] AC2 — L'utilisateur est retiré de son groupe ; s'il était admin, le rôle passe au membre le plus ancien ; s'il était seul, le groupe est supprimé.
+- [ ] AC3 — Ses validations n'apparaissent plus dans le fil ni dans le classement du groupe.
+- [ ] AC4 — Se connecter avec ses anciens identifiants échoue.
+
+### Dependencies
+s09-leave-group, s10-weekly-leaderboard, s11-activity-feed.
+
+### Agentic notes
+Réutiliser les règles de départ de s09. RGPD : effacement réel, pas un simple drapeau.
+L'abonnement actif est traité en s15 (résiliation chez le prestataire à la suppression).
+
+## Story s13-free-habit-limit — Limite de 3 habits en gratuit
+Source: docs/prd.md
+
+**As a** utilisateur gratuit **I want** savoir que je suis limité à 3 habits actives **so that** je comprenne ce qu'apporte le premium.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Un utilisateur gratuit avec 3 habits actives ne peut pas en créer une quatrième ; un message l'explique.
+- [ ] AC2 — Les habits archivées ne comptent pas dans la limite.
+
+### Dependencies
+s05-manage-habits.
+
+### Agentic notes
+Contrôle côté serveur, pas seulement à l'écran. Le lien vers le premium arrive en s14.
+Le gel en cas de downgrade est en s17.
+
+## Story s14-subscribe-premium — S'abonner au premium
+Source: docs/prd.md
+
+**As a** utilisateur gratuit **I want** m'abonner au premium **so that** je crée autant d'habits que je veux.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Depuis l'app, l'utilisateur est redirigé vers la page de paiement hébergée du prestataire, pour l'offre mensuelle à prix unique, sans essai.
+- [ ] AC2 — À la réception de la notification de paiement réussi, le compte devient premium.
+- [ ] AC3 — Une notification dont la signature est invalide est rejetée et ne change rien.
+- [ ] AC4 — Un utilisateur premium peut créer plus de 3 habits actives.
+- [ ] AC5 — Le retour depuis la page de paiement, avant la notification, n'active pas le premium.
+
+### Dependencies
+s13-free-habit-limit.
+
+### Agentic notes
+Risque (4) : intégration de paiement externe. Le statut ne vient que des notifications
+signées, jamais de l'URL de retour. Clés dans `.env.local`, mode test du prestataire en
+développement.
+
+## Story s15-subscription-sync — Synchroniser échecs et annulations
+Source: docs/prd.md
+
+**As a** utilisateur premium **I want** que mon statut suive mon abonnement réel **so that** je ne perde pas le premium par erreur ni ne le garde sans payer.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Une notification d'échec de paiement met à jour le statut de l'abonnement selon la règle définie (Q5).
+- [ ] AC2 — Une notification d'annulation fait repasser le compte en gratuit à la fin de la période payée.
+- [ ] AC3 — Une même notification reçue deux fois ne produit qu'un seul effet.
+- [ ] AC4 — Des notifications reçues dans le désordre aboutissent au statut correspondant au dernier état réel.
+- [ ] AC5 — Supprimer son compte avec un abonnement actif résilie l'abonnement chez le prestataire.
+
+### Dependencies
+s14-subscribe-premium, s12-delete-account.
+
+### Agentic notes
+Risque (4) : idempotence et ordre des événements. Se fier à l'état fourni par le prestataire
+plutôt qu'à l'ordre d'arrivée. Le passage en gratuit déclenche le gel de s17.
+
+## Story s16-manage-subscription — Gérer son abonnement
+Source: docs/prd.md
+
+**As a** utilisateur premium **I want** résilier, changer de carte et voir mes factures **so that** je garde la main sur mon paiement.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un utilisateur premium est redirigé vers l'espace client du prestataire depuis l'app.
+- [ ] AC2 — Un utilisateur gratuit ne voit pas cet accès.
+- [ ] AC3 — Une résiliation faite dans l'espace client est reflétée dans l'app via les notifications (s15).
+
+### Dependencies
+s15-subscription-sync.
+
+### Agentic notes
+Aucune résiliation ni facturation dans l'app (hors périmètre).
+
+## Story s17-downgrade-freeze — Geler les habits en trop au downgrade
+Source: docs/prd.md
+
+**As a** utilisateur repassé en gratuit **I want** garder 3 habits actives et retrouver les autres si je me réabonne **so that** je ne perde pas mon historique.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Au passage en gratuit avec plus de 3 habits actives, seules 3 restent actives ; les autres sont gelées selon la règle définie (Q4).
+- [ ] AC2 — Une habit gelée ne peut pas être validée et ne compte pas dans les validations attendues.
+- [ ] AC3 — Le gel ne casse pas la série et ne retire aucun point.
+- [ ] AC4 — Au réabonnement, les habits gelées redeviennent actives.
+- [ ] AC5 — Une habit gelée conserve son historique.
+
+### Dependencies
+s15-subscription-sync, s07-points-streaks.
+
+### Agentic notes
+Risque (4) : plusieurs états (active, archivée, gelée), effet sur séries, classement (s10) et
+signal de l'hypothèse. Garder la date de gel et de dégel.
+
+## Story s18-habit-reminders — Rappels push
+Source: docs/prd.md
+
+**As a** utilisateur **I want** recevoir un rappel à l'heure choisie si je n'ai pas encore validé **so that** je n'oublie pas mon habit.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — L'utilisateur peut définir ou retirer une heure de rappel sur une habit.
+- [ ] AC2 — À l'heure choisie dans le fuseau de l'utilisateur, un rappel est envoyé si l'habit n'est pas validée ce jour local.
+- [ ] AC3 — Aucun rappel n'est envoyé si l'habit est déjà validée, archivée ou gelée.
+- [ ] AC4 — Si la permission de notification est refusée, l'app fonctionne sans rappel et explique pourquoi il n'y en a pas.
+
+### Dependencies
+s06-check-habit, s17-downgrade-freeze.
+
+### Agentic notes
+Risque (4) : notifications du navigateur sur téléphone (support variable selon OS et
+navigateur), planification, fuseaux. Aucun service à abonnement fixe (budget). Aucune autre
+notification push (hors périmètre).
+
+## Story s19-live-leaderboard — Classement en direct
+Source: docs/prd.md
+
+**As a** membre **I want** voir le classement bouger dès qu'un ami valide **so that** la pression sociale soit immédiate.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Quand un membre valide ou annule une habit, le classement ouvert par les autres membres du groupe se met à jour sans recharger.
+- [ ] AC2 — Un utilisateur ne reçoit que les mises à jour de son propre groupe.
+- [ ] AC3 — Un membre qui quitte ou est retiré du groupe cesse de recevoir ses mises à jour.
+- [ ] AC4 — Après une coupure de connexion, le classement se resynchronise.
+
+### Dependencies
+s10-weekly-leaderboard, s09-leave-group.
+
+### Agentic notes
+Risque (4) : première brique temps réel du produit (cette story l'installe). Issu du split de
+la feature temps réel (5) du PRD. Le classement de base (s10) reste la source de vérité.
+
+## Story s20-live-feed — Fil d'activité en direct
+Source: docs/prd.md
+
+**As a** membre **I want** voir les validations du groupe arriver en direct **so that** je sache tout de suite quand un ami avance.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Une nouvelle validation d'un membre apparaît dans le fil ouvert des autres membres sans recharger.
+- [ ] AC2 — Une validation annulée disparaît du fil ouvert des autres membres sans recharger.
+- [ ] AC3 — Un utilisateur ne reçoit que le fil de son propre groupe.
+
+### Dependencies
+s19-live-leaderboard, s11-activity-feed.
+
+### Agentic notes
+Réutilise la brique temps réel de s19. Pas de notification quand un ami valide (hors périmètre).
+
+## Questions ouvertes (à trancher avant le plan de la story concernée)
+
+- **Q1 (s02, s06)** — Fuseau : celui du navigateur à l'inscription seulement, ou mis à jour à chaque connexion ? Proposition : mis à jour à la connexion.
+- **Q2 (s07)** — Barème de points et série : combien de points par validation ? Série par habit ou globale (toutes les habits du jour) ? Proposition : 10 points par validation, série par habit.
+- **Q3 (s10)** — Membre sans habit active sur la semaine : absent du classement ou à 0 % ? Proposition : affiché en dernier, sans taux.
+- **Q4 (s17)** — Quelles habits restent actives au downgrade ? Proposition : l'utilisateur choisit ; à défaut, les 3 plus anciennes.
+- **Q5 (s15)** — Échec de paiement : premium conservé pendant les relances du prestataire, puis gratuit à l'annulation définitive ? Proposition : oui.
