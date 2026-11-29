@@ -29,7 +29,7 @@ Chaque point se clôt par **Corrigé** ou **Refusé : <raison>**.
    - l.24 « script versionné dans le repo » et l.93 « `.env.local` » (outillage) → « calculé de façon reproductible sur les données de production » ; la règle des secrets va dans l'architecture.
    - À trancher : le nom « Stripe » (l.50-53, 91) — acceptable selon moi (intégration externe exigée, le Customer Portal façonne l'expérience), sinon « prestataire de paiement ».
 
-   Statut : Corrigé (stack, WebSocket, Web Push, schéma, consultation, script, `.env.local`). Nom « Stripe » : en attente de décision.
+   Statut : Corrigé (stack, WebSocket, Web Push, schéma, consultation, script, `.env.local`). Nom « Stripe » remplacé par « prestataire de paiement ».
 
 2. **Critères de succès mesurables** — l.97 (ex-l.98) : « actifs » n'est pas défini. Proposition : « ≥ 3 membres ayant au moins une validation chaque semaine pendant les 4 semaines », ou un autre seuil chiffré.
 

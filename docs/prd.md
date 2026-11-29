@@ -48,9 +48,9 @@ None
 | Classement hebdomadaire du groupe (base : à jour à chaque ouverture de l'écran) — rang au taux de régularité de la semaine, points affichés sans départager ; semaine lundi–dimanche selon le jour local de chaque membre | 3 | agrégation par période et par fuseau |
 | Fil d'activité du groupe (base : à jour à chaque ouverture de l'écran) | 2 | liste des validations récentes |
 | Supprimer son compte et ses données | 2 | toutes ses données effacées, retrait du groupe, transfert d'admin |
-| Abonnement premium via Stripe Checkout : habits illimitées, mensuel, prix unique, sans essai | 4 | intégration paiement externe |
-| Webhooks Stripe : sync du statut d'abonnement (paiement, échec, annulation) | 4 | événements externes, signature, idempotence |
-| Gérer son abonnement via le Stripe Customer Portal (résilier, changer de carte, factures) | 3 | redirection vers un écran hébergé par Stripe ; le statut revient par les webhooks (ligne précédente) |
+| Abonnement premium via la page de paiement hébergée du prestataire de paiement : habits illimitées, mensuel, prix unique, sans essai | 4 | intégration paiement externe |
+| Notifications du prestataire de paiement : sync du statut d'abonnement (paiement, échec, annulation) | 4 | événements externes, signature, idempotence |
+| Gérer son abonnement via l'espace client du prestataire de paiement (résilier, changer de carte, factures) | 3 | redirection vers un écran hébergé par le prestataire ; le statut revient par ses notifications (ligne précédente) |
 | Limite de 3 habits en gratuit + gestion du downgrade (habits en trop gelées) | 4 | choix des habits gelées, effet sur séries, points et signal de l'hypothèse, réactivation au réabonnement, événements de paiement reçus dans le désordre |
 | Rappels push : heure optionnelle par habit, dans le fuseau de l'utilisateur, envoyé seulement si l'habit n'est pas validée ; permission refusée → l'app fonctionne sans rappel et l'explique | 4 | notification sur le téléphone depuis le navigateur, planification, fuseaux |
 | Temps réel : ajoute aux classement et fil de base leur mise à jour en direct pour les membres du groupe | 5 | temps réel ; gardé car la visibilité immédiate du groupe porte l'hypothèse |
@@ -74,8 +74,8 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Connexion sociale (Google, Apple), mot de passe oublié par SMS
 - Vérification de l'email, changement d'email ou de mot de passe
 - Premium au-delà des habits illimitées, abonnement annuel, essai gratuit
-- Résiliation ou facturation dans l'app (tout passe par le Stripe Customer Portal)
-- TVA automatique (Stripe Tax), remboursements dans l'app (manuels dans le dashboard Stripe)
+- Résiliation ou facturation dans l'app (tout passe par l'espace client du prestataire de paiement)
+- TVA automatique, remboursements dans l'app (manuels, côté prestataire de paiement)
 - Export des données personnelles (portabilité)
 - Multilingue (français uniquement)
 - Back-office, modération, écran de statistiques
@@ -89,7 +89,7 @@ apps de suivi solo.
 - Développeur solo
 - Mobile-first : utilisable sur écran de téléphone dans un navigateur
 - Budget minimal : hébergement gratuit ou bas coût, aucun service à abonnement fixe requis
-- Dépendance externe : Stripe (Checkout, webhooks, Customer Portal), commission par transaction
+- Dépendance externe : un prestataire de paiement (page de paiement hébergée, notifications d'événements, espace client), commission par transaction
 - RGPD : données personnelles d'étudiants (email, activité) — minimisation, suppression du compte possible
 - Délai : non fixé
 
