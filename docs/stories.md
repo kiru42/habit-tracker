@@ -156,7 +156,6 @@ s06-check-habit.
 
 ### Agentic notes
 Barème et définition exacte de la série : voir Q2. Calcul sur le jour local (Q1).
-Une habit gelée (s17) ne doit pas casser sa série pendant le gel — à prévoir dans la règle.
 
 ## Story s08-create-join-group — Créer un groupe et le rejoindre par lien
 Source: docs/prd.md
@@ -268,7 +267,7 @@ s09-leave-group, s10-weekly-leaderboard, s11-activity-feed.
 
 ### Agentic notes
 Réutiliser les règles de départ de s09. RGPD : effacement réel, pas un simple drapeau.
-L'abonnement actif est traité en s15 (résiliation chez le prestataire à la suppression).
+Le cas d'un abonnement actif est traité en s16 (suppression refusée tant qu'il n'est pas résilié).
 
 ## Story s13-free-habit-limit — Limite de 3 habits en gratuit
 Source: docs/prd.md
@@ -325,10 +324,9 @@ Source: docs/prd.md
 - [ ] AC2 — Une notification d'annulation fait repasser le compte en gratuit à la fin de la période payée.
 - [ ] AC3 — Une même notification reçue deux fois ne produit qu'un seul effet.
 - [ ] AC4 — Des notifications reçues dans le désordre aboutissent au statut correspondant au dernier état réel.
-- [ ] AC5 — Supprimer son compte avec un abonnement actif résilie l'abonnement chez le prestataire.
 
 ### Dependencies
-s14-subscribe-premium, s12-delete-account.
+s14-subscribe-premium.
 
 ### Agentic notes
 Risque (4) : idempotence et ordre des événements. Se fier à l'état fourni par le prestataire
@@ -345,13 +343,17 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Un utilisateur premium est redirigé vers l'espace client du prestataire depuis l'app.
 - [ ] AC2 — Un utilisateur gratuit ne voit pas cet accès.
-- [ ] AC3 — Une résiliation faite dans l'espace client est reflétée dans l'app via les notifications (s15).
+- [ ] AC3 — Le retour depuis l'espace client ramène l'utilisateur dans l'app.
+- [ ] AC4 — La suppression du compte (s12) est refusée tant que l'abonnement est actif sans résiliation programmée ; un message renvoie vers l'espace client.
+- [ ] AC5 — Avec une résiliation programmée, la suppression du compte est acceptée.
 
 ### Dependencies
-s15-subscription-sync.
+s15-subscription-sync, s12-delete-account.
 
 ### Agentic notes
-Aucune résiliation ni facturation dans l'app (hors périmètre).
+Aucune résiliation ni facturation dans l'app (hors périmètre) : l'app ne résilie jamais
+l'abonnement elle-même, y compris à la suppression du compte (décision F1 de
+`docs/reviews/stories.md`, option b).
 
 ## Story s17-downgrade-freeze — Geler les habits en trop au downgrade
 Source: docs/prd.md
