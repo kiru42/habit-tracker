@@ -11,10 +11,18 @@ soutien social : les habitudes visées (révisions, sport, lecture…) ne s'inst
 de camarades (3 à 10 personnes) qui se motivent mutuellement.
 
 ### Hypothesis to verify
-La gamification (points, séries, classement du groupe) augmente la régularité des étudiants
-sur leurs habitudes.
-Signal : sur 4 semaines, taux de validation quotidienne ≥ 60 % (validations faites /
-validations attendues des habits actives), mesuré depuis les données de l'app.
+Avec la gamification (points, séries, classement du groupe), les étudiants atteignent une
+régularité d'au moins 60 % sur leurs habitudes. Seuil absolu assumé : pas de groupe témoin,
+aucune prétention causale.
+Signal :
+- Population : les membres des groupes du panel (critère de succès 2), inscrits depuis au moins 7 jours.
+- Taux par utilisateur sur les 4 semaines : validations faites / validations attendues.
+- Validations attendues : une par habit et par jour où l'habit est active, de sa création à
+  son archivage ou à son gel par downgrade ; un membre qui quitte le panel ne compte que
+  jusqu'à son départ.
+- Seuil : médiane des taux par utilisateur ≥ 60 %.
+- Source : un script versionné dans le repo, lu sur les données de production (pas d'écran).
+
 **Non vérifiée avant de construire.**
 
 ## Starting point
@@ -28,19 +36,23 @@ None
 ### In scope (core loop)
 | Feature | Complexity (1-5) | Why this score |
 |---|---|---|
-| Compte : inscription / connexion par email | 2 | formulaire + persistance |
+| Compte : inscription / connexion par email, acceptation des CGU | 2 | formulaire + persistance |
+| Mot de passe oublié par email | 2 | jeton à usage unique, envoi d'email |
+| Profil : nom affiché (dans le classement et le fil) | 1 | un champ modifiable |
+| Pages statiques CGU et politique de confidentialité | 1 | contenu statique |
 | Habits quotidiennes : créer, modifier, archiver | 2 | CRUD simple |
-| Valider une habit du jour + historique | 2 | une ligne par jour, liste |
-| Points & séries (streaks) | 3 | règles de calcul, jours manqués, fuseau du jour |
-| Groupe : créer, inviter par lien, rejoindre, quitter, l'admin retire un membre | 3 | plusieurs états ; admin = créateur, sinon membre |
-| Classement du groupe par semaine (calculé à la consultation, pas en temps réel) | 3 | agrégation des points par période |
-| Fil d'activité du groupe (à la consultation, pas en temps réel) | 2 | liste des validations récentes |
-| Supprimer son compte et ses données | 2 | effacement en cascade, retrait des groupes |
-| Abonnement premium via Stripe Checkout | 4 | intégration paiement externe |
+| Valider une habit du jour, l'annuler le jour même, historique ; pas de validation rétroactive | 2 | une ligne par jour, liste |
+| Points & séries (streaks) | 3 | règles de calcul, jours manqués, jour local de l'utilisateur |
+| Groupe : créer, inviter par lien permanent, rejoindre, quitter, l'admin retire un membre ; un seul groupe par utilisateur, 10 membres max ; admin parti → rôle transféré au membre le plus ancien, groupe supprimé quand il n'a plus de membre | 4 | rôles admin / membre, transfert, limite |
+| Classement hebdomadaire du groupe (base : calculé à la consultation) — rang au taux de régularité de la semaine, points affichés sans départager ; semaine lundi–dimanche selon le jour local de chaque membre | 3 | agrégation par période et par fuseau |
+| Fil d'activité du groupe (base : affiché à la consultation) | 2 | liste des validations récentes |
+| Supprimer son compte et ses données | 2 | effacement en cascade, retrait du groupe, transfert d'admin |
+| Abonnement premium via Stripe Checkout : habits illimitées, mensuel, prix unique, sans essai | 4 | intégration paiement externe |
 | Webhooks Stripe : sync du statut d'abonnement (paiement, échec, annulation) | 4 | événements externes, signature, idempotence |
-| Limite de 3 habits en gratuit + gestion du downgrade (habits en trop) | 4 | droits selon l'abonnement, plusieurs états |
-| Rappels push programmés selon le fuseau horaire de l'utilisateur | 4 | Web Push, planification, fuseaux |
-| Fil d'activité et classement du groupe mis à jour en temps réel (WebSocket, salons par groupe) | 5 | temps réel ; gardé car la visibilité immédiate du groupe porte l'hypothèse |
+| Gérer son abonnement via le Stripe Customer Portal (résilier, changer de carte, factures) | 4 | intégration externe, retour du statut par webhook |
+| Limite de 3 habits en gratuit + gestion du downgrade (habits en trop gelées) | 4 | droits selon l'abonnement, plusieurs états |
+| Rappels push : heure optionnelle par habit, dans le fuseau de l'utilisateur, envoyé seulement si l'habit n'est pas validée ; permission refusée → l'app fonctionne sans rappel et l'explique | 4 | Web Push, planification, fuseaux |
+| Temps réel : ajoute aux classement et fil de base leur mise à jour en direct (WebSocket, salons par groupe) | 5 | temps réel ; gardé car la visibilité immédiate du groupe porte l'hypothèse |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -50,13 +62,22 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 - Notification quand un ami valide une habit
 - Système d'amis (ajout d'ami) — le groupe suffit
 - Rôles au-delà de admin créateur / membre
+- Appartenance à plusieurs groupes
+- Régénération, révocation ou expiration du lien d'invitation
+- Suppression d'un groupe par son admin
 - Habits non quotidiennes (hebdo, X fois par semaine)
+- Validation rétroactive, modification de l'historique passé
 - Badges, niveaux, boutique, avatars
 - Chat, commentaires, réactions
 - App mobile native, mode hors ligne
 - Connexion sociale (Google, Apple), mot de passe oublié par SMS
+- Vérification de l'email, changement d'email ou de mot de passe
+- Premium au-delà des habits illimitées, abonnement annuel, essai gratuit
+- Résiliation ou facturation dans l'app (tout passe par le Stripe Customer Portal)
+- TVA automatique (Stripe Tax), remboursements dans l'app (manuels dans le dashboard Stripe)
+- Export des données personnelles (portabilité)
 - Multilingue (français uniquement)
-- Back-office, modération
+- Back-office, modération, écran de statistiques
 
 ### Differentiation
 Pression sociale légère : la régularité devient visible et comparée dans un petit groupe
@@ -67,14 +88,14 @@ apps de suivi solo.
 - Développeur solo, stack maîtrisée : Node / Nest / React Router, pnpm
 - Mobile-first : utilisable sur écran de téléphone dans un navigateur
 - Budget minimal : hébergement gratuit ou bas coût, aucun service à abonnement fixe requis
-- Dépendance externe : Stripe (Checkout + webhooks), commission par transaction
+- Dépendance externe : Stripe (Checkout, webhooks, Customer Portal), commission par transaction
 - RGPD : données personnelles d'étudiants (email, activité) — minimisation, suppression du compte possible
 - Aucun secret dans un fichier versionné (`.env.local`)
 - Délai : non fixé
 
 ## Success criteria
-1. Les 13 features du périmètre sont déployées en production, smoke test vert.
+1. Les 17 features du périmètre sont déployées en production, smoke test vert.
 2. Un premier panel réel : ≥ 3 groupes d'étudiants (≥ 3 membres chacun) actifs sur 4 semaines.
-3. Signal de l'hypothèse : sur ces 4 semaines, taux de validation quotidienne ≥ 60 %
-   (validations faites / validations attendues des habits actives), mesuré depuis les données
-   de l'app. Sous 60 % → hypothèse réfutée, on revoit la gamification.
+3. Signal de l'hypothèse (défini plus haut) : médiane des taux de régularité par utilisateur
+   ≥ 60 % sur ces 4 semaines, calculée par le script versionné. Sous 60 % → hypothèse
+   réfutée, on revoit la gamification.
