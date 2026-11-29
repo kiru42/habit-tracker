@@ -21,7 +21,7 @@ Plan validation:   human
 Ship confirmation: human
 Story track:       auto
 Flow threshold:    2
-Design source:     —
+Design source:     internal
 Design skill:      —
 Design tool:       —
 Design validation: human
