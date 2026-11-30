@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Hook Claude Code PreToolUse — zéro dépendance.
 // - Edit/Write/MultiEdit d'une migration déjà suivie par git → deny.
+// - Edit/Write/MultiEdit d'un chemin de `Protected paths` (AGENTS.local.md) → deny.
 // - Bash `git push` vers main (refspec, ou sans refspec depuis main) → deny.
 // - Bash `git commit` sur main → ask.
 // - Bash qui affiche un fichier .env (cat, grep, head…) → deny ; .env.example reste lisible.
 // Rien à dire → aucune sortie, exit 0.
 import { execFileSync } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
-import { basename, dirname, isAbsolute, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 const MIGRATIONS_DIR = ['apps', 'api', 'src', 'db', 'migrations'].join('/');
 const PROTECTED = 'main';
@@ -56,10 +57,84 @@ function isTracked(file) {
 
 // --- Fichiers ---------------------------------------------------------------
 
+// Dossier existant le plus proche : un Write peut viser un dossier pas encore créé.
+function existingAncestor(p) {
+  let d = p;
+  while (!isDir(d)) {
+    const up = dirname(d);
+    if (up === d) return null;
+    d = up;
+  }
+  return d;
+}
+
+// Racine du dépôt (ou du worktree) qui contient le fichier.
+function repoRoot(file) {
+  const dir = existingAncestor(dirname(file));
+  if (!dir) return null;
+  try {
+    return execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+// `Protected paths: [...]` dans AGENTS.local.md : tableau JSON de globs relatifs au dépôt.
+// Absent, illisible ou invalide → aucun chemin protégé.
+function protectedPaths(root) {
+  try {
+    const text = readFileSync(join(root, 'AGENTS.local.md'), 'utf8');
+    const m = text.match(/^Protected paths:(.*)$/m);
+    if (!m) return [];
+    const list = JSON.parse(m[1].trim());
+    return Array.isArray(list) ? list.filter((g) => typeof g === 'string' && g !== '') : [];
+  } catch {
+    return [];
+  }
+}
+
+// Glob → RegExp : `**` traverse les dossiers, `*` et `?` restent dans un segment,
+// un `/` final protège tout le sous-arbre.
+function globToRegExp(glob) {
+  const subtree = glob.endsWith('/');
+  let re = '';
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i];
+    if (c === '*' && glob[i + 1] === '*') {
+      re += '.*';
+      i++;
+      if (glob[i + 1] === '/') i++;
+    } else if (c === '*') re += '[^/]*';
+    else if (c === '?') re += '[^/]';
+    else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`^${re}${subtree ? '.*' : ''}$`);
+}
+
+function checkProtected(file) {
+  const root = repoRoot(file);
+  if (!root) return null;
+  const globs = protectedPaths(root);
+  if (globs.length === 0) return null;
+  // Chemins réels des deux côtés (macOS : /var → /private/var).
+  const dir = existingAncestor(dirname(file));
+  const real = join(realpathSync(dir), relative(dir, file));
+  const rel = relative(realpathSync(root), real).split(sep).join('/');
+  if (rel === '' || rel.startsWith('../')) return null;
+  const hit = globs.find((g) => globToRegExp(g).test(rel));
+  if (!hit) return null;
+  return decide('deny', `chemin protégé (${hit}, AGENTS.local.md) : fichier généré ou réservé, ne pas l'éditer à la main`);
+}
+
 function checkFileEdit(input, cwd) {
   const raw = input.tool_input?.file_path;
   if (typeof raw !== 'string' || raw === '') return null;
   const file = isAbsolute(raw) ? raw : resolve(cwd, raw);
+  const prot = checkProtected(file);
+  if (prot) return prot;
   const posix = file.split(sep).join('/');
   if (!posix.includes(`/${MIGRATIONS_DIR}/`)) return null;
   if (!existsSync(file) || !isTracked(file)) return null;

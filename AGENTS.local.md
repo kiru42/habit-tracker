@@ -49,7 +49,7 @@ Intent write:      —
 Ops days:          7
 Ops window:        —
 Ops rollback threshold: —
-Protected paths:   []
+Protected paths:   ["packages/api-client/openapi.json", "packages/api-client/src/schema.d.ts"]
 Production commands: []
 Merge commands:    []
 Merge resolve:     —

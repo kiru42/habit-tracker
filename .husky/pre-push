@@ -1,7 +1,18 @@
 # Vérifie le code avant chaque push ; un échec refuse le push.
-# Ordre : typecheck (+ lint) → contract:check → sonde DB → tests ; le premier échec refuse le push.
+# Ordre : ref distante ≠ main → typecheck (+ lint) → contract:check → build → sonde DB → tests.
+
+# 0. Aucun push direct vers main : passer par une PR. Git fournit sur stdin une ligne par ref :
+#    <ref locale> <sha local> <ref distante> <sha distant>.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Push vers main refusé : passer par une PR." >&2
+    exit 1
+  fi
+done
+
 pnpm typecheck || exit 1
 pnpm contract:check || exit 1
+pnpm build || exit 1
 
 # Les tests API tournent sur la vraie base locale : on vérifie d'abord qu'elle répond.
 DB_PORT="${DB_PORT:-5433}"
@@ -14,7 +25,7 @@ s.on("connect", () => { s.end(); process.exit(0); });
 s.on("timeout", () => process.exit(1));
 s.on("error", () => process.exit(1));
 ' "$DB_PORT"; then
-  echo "PostgreSQL injoignable sur le port $DB_PORT — lance \`pnpm db:up\` puis relance le push (ou git push --no-verify pour passer outre)." >&2
+  echo "PostgreSQL injoignable sur le port $DB_PORT — lance \`pnpm db:up\` puis relance le push." >&2
   exit 1
 fi
 

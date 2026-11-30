@@ -20,6 +20,20 @@ module.exports = {
       to: { path: '^src/modules/[^/]+/', pathNot: '^src/modules/[^/]+/index\\.ts$' },
     },
     {
+      name: 'no-db-from-controller',
+      severity: 'error',
+      comment:
+        "Un contrôleur (adapter HTTP) passe par le service de son module : ni src/db/, ni schema.ts d'un module, ni drizzle-orm.",
+      from: { path: '\\.controller\\.ts$' },
+      to: {
+        path: [
+          '^src/db/',
+          '^src/modules/[^/]+/schema\\.ts$',
+          '(^|/)node_modules/.*drizzle-orm/',
+        ],
+      },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       from: {},

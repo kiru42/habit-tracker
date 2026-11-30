@@ -53,7 +53,21 @@ before(() => {
   repos.main = makeRepo('on-main', 'main');
   repos.feature = makeRepo('on-feature', 'feature/s01-x');
   repos.chore = makeRepo('on-chore', 'chore/x');
+  repos.protected = makeRepo('protected', 'chore/p');
+  writeFileSync(
+    join(repos.protected, 'AGENTS.local.md'),
+    '```\nProtected paths:   ["packages/api-client/openapi.json", "packages/api-client/src/schema.d.ts"]\n```\n',
+  );
+  repos.unprotected = makeRepo('unprotected', 'chore/u');
+  writeFileSync(join(repos.unprotected, 'AGENTS.local.md'), 'Protected paths:   []\n');
 });
+
+const edit = (repo, rel) =>
+  runHook({
+    cwd: repo,
+    tool_name: 'Edit',
+    tool_input: { file_path: join(repo, rel), old_string: 'a', new_string: 'b' },
+  });
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -142,4 +156,16 @@ test('.env.example lisible ; sed -i et cp vers .env.local permis', () => {
   assert.equal(bash(repos.feature, 'cat apps/api/.env.example'), null);
   assert.equal(bash(repos.feature, "sed -i '' 's/^PORT=.*/PORT=3004/' apps/api/.env.local"), null);
   assert.equal(bash(repos.feature, 'cp apps/api/.env.example apps/api/.env.local'), null);
+});
+
+test('Edit d’un chemin de Protected paths → deny', () => {
+  assert.equal(edit(repos.protected, 'packages/api-client/src/schema.d.ts'), 'deny');
+});
+
+test('Edit hors Protected paths → rien', () => {
+  assert.equal(edit(repos.protected, 'packages/api-client/src/index.ts'), null);
+});
+
+test('Protected paths: [] → rien', () => {
+  assert.equal(edit(repos.unprotected, 'packages/api-client/src/schema.d.ts'), null);
 });
