@@ -15,7 +15,8 @@
     "e2e": "pnpm --filter web e2e",
     "contract": "pnpm --filter api openapi && pnpm --filter @habit-tracker/api-client generate",
     "contract:check": "pnpm contract && git diff --exit-code -- packages/api-client",
-    "db:up": "docker compose up -d --wait db"
+    "db:up": "docker compose up -d --wait db",
+    "prepare": "husky"
   },
   "pnpm": {
     "packageExtensions": {
@@ -27,6 +28,7 @@
     }
   },
   "devDependencies": {
+    "husky": "^9.1.7",
     "vitest": "^4.1.12"
   }
 }
