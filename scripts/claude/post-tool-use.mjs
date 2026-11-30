@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Hook Claude Code PostToolUse (Edit|Write|MultiEdit) — zéro dépendance.
 // Formate le fichier modifié avec Prettier, seulement si une config Prettier existe entre son
-// dossier et la racine du dépôt (aujourd'hui apps/api/ seul : le web n'est pas reformaté aux
-// réglages par défaut). Prettier est résolu depuis le dossier du fichier (node_modules/.bin).
+// dossier et la racine du dépôt (aujourd'hui apps/api/ et apps/web/, même .prettierrc ; le
+// reste du dépôt n'est pas reformaté aux réglages par défaut). Prettier est résolu depuis le
+// dossier du fichier (node_modules/.bin).
 // Ne bloque jamais : toute erreur → exit 0, rien sur stdout.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
