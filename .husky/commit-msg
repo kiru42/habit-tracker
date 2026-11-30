@@ -1,0 +1,2 @@
+# Message en Conventional Commits (commitlint.config.js) ; sinon le commit est refusé.
+pnpm exec commitlint --edit "$1"

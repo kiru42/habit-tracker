@@ -3,6 +3,7 @@
 // - Edit/Write/MultiEdit d'une migration déjà suivie par git → deny.
 // - Bash `git push` vers main (refspec, ou sans refspec depuis main) → deny.
 // - Bash `git commit` sur main → ask.
+// - Bash qui affiche un fichier .env (cat, grep, head…) → deny ; .env.example reste lisible.
 // Rien à dire → aucune sortie, exit 0.
 import { execFileSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
@@ -185,9 +186,44 @@ function checkGit(words, dir) {
   return null;
 }
 
+// Commandes qui affichent le contenu d'un fichier. `sed -i`, `cp`, `echo >>` restent permis :
+// la mise en place d'une sandbox écrit dans .env.local sans l'afficher.
+const READERS = new Set([
+  'cat', 'bat', 'less', 'more', 'head', 'tail', 'grep', 'egrep', 'rg', 'ag', 'awk',
+  'strings', 'xxd', 'od', 'hexdump', 'nl', 'tac', 'base64', 'source', '.', 'diff',
+]);
+
+function isSecretEnv(word) {
+  const name = basename(word.replace(/^<+/, ''));
+  return /^\.env($|\.|\*)/.test(name) && name !== '.env.example';
+}
+
+function readsEnv(words) {
+  let i = 0;
+  while (i < words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i])) i++;
+  const cmd = words[i];
+  if (cmd === undefined) return false;
+  const args = words.slice(i + 1);
+  const printsWithSed = cmd === 'sed' && !args.some((a) => /^-[a-zA-Z]*i/.test(a) || a.startsWith('--in-place'));
+  if (!READERS.has(basename(cmd)) && !printsWithSed) return false;
+  return args.some(isSecretEnv);
+}
+
+function checkEnvRead(command) {
+  for (const words of segments(tokenize(command))) {
+    if (readsEnv(words)) {
+      return decide('deny', 'lecture d’un fichier .env interdite (secrets) : lire le .env.example');
+    }
+  }
+  return null;
+}
+
 function checkBash(input, cwd) {
   const command = input.tool_input?.command;
-  if (typeof command !== 'string' || !/\bgit\b/.test(command)) return null;
+  if (typeof command !== 'string') return null;
+  const env = checkEnvRead(command);
+  if (env) return env;
+  if (!/\bgit\b/.test(command)) return null;
   let dir = cwd;
   let ask = null;
   for (const words of segments(tokenize(command))) {

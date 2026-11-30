@@ -1,0 +1,8 @@
+# Refuse le commit au premier échec.
+# 1. Migration commitée = immuable : ni modifiée, ni supprimée, ni renommée.
+node scripts/git/check-staged-migrations.mjs || exit 1
+
+# 2. Aucun secret dans les fichiers indexés (ajoutés, copiés, modifiés ; --no-renames fait
+#    apparaître un fichier renommé comme ajouté, donc scanné).
+git diff --cached --name-only --diff-filter=ACM --no-renames -z \
+  | xargs -0 -r pnpm exec secretlint --maskSecrets || exit 1
