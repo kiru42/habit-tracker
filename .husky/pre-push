@@ -1,0 +1,17 @@
+# Lance la suite de tests avant chaque push ; un échec refuse le push.
+# Les tests API tournent sur la vraie base locale : on vérifie d'abord qu'elle répond.
+DB_PORT="${DB_PORT:-5433}"
+
+if ! node -e '
+const net = require("node:net");
+const s = net.connect({ host: "localhost", port: Number(process.argv[1]) });
+s.setTimeout(2000);
+s.on("connect", () => { s.end(); process.exit(0); });
+s.on("timeout", () => process.exit(1));
+s.on("error", () => process.exit(1));
+' "$DB_PORT"; then
+  echo "PostgreSQL injoignable sur le port $DB_PORT — lance \`pnpm db:up\` puis relance le push (ou git push --no-verify pour passer outre)." >&2
+  exit 1
+fi
+
+pnpm test
