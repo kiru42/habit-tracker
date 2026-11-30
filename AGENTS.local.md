@@ -34,15 +34,15 @@ Verification mode: record
 Full suite:        execute-end
 E2E stage:         ship
 E2E scope:         story
-E2E smoke:         —
-E2E targets:       —
+E2E smoke:         apps/web/e2e/smoke.spec.ts
+E2E targets:       chromium
 Build stage:       ship-if-route
 Issue tracker:     github
 Worktree root:     .worktrees/
 Sandbox port base: 3000
-Sandbox vars:      —
-Sandbox schema:    —
-Sandbox reset:     —
+Sandbox vars:      apps/api/.env.local:PORT, apps/api/.env.local:DATABASE_URL, apps/api/.env.local:DATABASE_MIGRATIONS_URL, apps/web/.env.local:WEB_PORT, apps/web/.env.local:API_URL
+Sandbox schema:    apps/api/src/modules/*/schema.ts, apps/api/src/db/migrations/
+Sandbox reset:     pnpm --filter api db:reset
 Intent source:     repo
 Intent read:       —
 Intent write:      —
@@ -106,10 +106,10 @@ again, and a tool it does not name is never proposed — no browser test on a pr
 no browser.
 
 ```
-Product type:       —
-Target environment: —
-UI check:           —
-E2E tool:           —
+Product type:       web app
+Target environment: browser
+UI check:           browser via playwright (profil mobile Pixel 7)
+E2E tool:           playwright
 ```
 
 | Setting | What it says |
@@ -122,12 +122,12 @@ E2E tool:           —
 ## Project commands
 
 ```
-Package manager:   —
-Test:              —
-Test focused:      —
-Typecheck:         —
-E2E:               —
-Build:             —
+Package manager:   pnpm
+Test:              pnpm test
+Test focused:      pnpm exec vitest run {files}
+Typecheck:         pnpm typecheck
+E2E:               pnpm e2e
+Build:             pnpm build
 Deploy:            —
 Smoke test:        —
 Rollback:          —
@@ -163,7 +163,51 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ## Project conventions
 
-<< structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
+Stack et décisions : `docs/architecture.md`, ADR dans `docs/decisions/`. Versions récentes
+(NestJS 12, React Router 8, Vite 8, Zod 4, TypeScript 6/7) : vérifier une API dans la doc
+officielle (`https://docs.nestjs.com/llms.txt`, context7) plutôt que de mémoire.
+
+**Structure**
+- Monorepo pnpm : `apps/api` (NestJS), `apps/web` (SPA), `packages/api-client` (contrat
+  généré). Une dépendance s'ajoute au paquet qui l'utilise (`pnpm --filter <paquet> add`),
+  jamais à la racine, sauf outillage transverse.
+- API : un module par capacité métier dans `apps/api/src/modules/<module>/`, entrée unique
+  `index.ts`. Transverse : `src/config/` (environnement validé par Zod), `src/db/`,
+  `src/common/`. Préfixe global `/api` posé dans `src/app.setup.ts`, réutilisé par tests et contrat.
+- Web : Feature-Sliced Design dans `apps/web/src/`, alias `@/`.
+
+**Patterns**
+- Modules profonds : peu de méthodes exposées, invariants, erreurs et contraintes d'ordre
+  documentés dans `index.ts`. Un port (interface + injection) seulement avec deux adapters
+  réels (production + test) : paiement, email, Web Push. Jamais pour PostgreSQL ni l'horloge
+  (l'horloge et le fuseau se passent en paramètre).
+- Service + repository pour le CRUD ; value objects et agrégats seulement dans `habits`,
+  `scoring`, `groups`, `billing`. Pas de CQRS ni d'event sourcing.
+- Vocabulaire unique : module, interface, seam, adapter. « Service » = classe `@Injectable`.
+- Erreurs HTTP : exceptions Nest (`NotFoundException`, `ForbiddenException`…) levées par le
+  module, jamais un code de statut construit à la main.
+- Autorisation : guard global en refus par défaut, une policy par module, contrôle sur
+  l'instance (ADR 007) ; RLS en filet sur chaque table utilisateur.
+- Environnement : toute variable lue passe par `loadEnv()` (`src/config/env.ts`) et figure
+  dans le `.env.example` de son app. Secrets uniquement dans `.env.local` (non versionné).
+
+**Contrat**
+- Après tout ajout ou changement de route : `pnpm contract`, commité avec la story.
+- **Changement de contrat** (track `full`) = modifier ou retirer une route ou un champ
+  existant. Ajouter une route ou un champ optionnel pour la story elle-même n'en est pas un.
+
+**Tests** — où ils vont : `*.spec.ts` à côté du code API (vraie base de la sandbox, à
+l'interface du module) ; `*.test.tsx` à côté des composants web ; parcours dans
+`apps/web/e2e/*.spec.ts`. Avant `pnpm test` : `pnpm db:up`. Un test d'acceptation se nomme
+`AC<n> — …`.
+
+**Sandbox** — API sur `Sandbox port base` + numéro de story (`s04` → `3004`, variable
+`PORT`) ; SPA sur ce port + 1000 (`4004`, `WEB_PORT`), `API_URL` pointant sur le port de l'API.
+Base partagée `habit_tracker_dev` ; base dédiée `habit_tracker_<id_snake>` quand la story
+touche `Sandbox schema`. PostgreSQL local : `pnpm db:up` (Docker, port 5433).
+
+**Commits** — Conventional Commits (`feat(s04): …`, `test(s04): acceptance tests`,
+`chore: …`, `docs: …`) ; une migration dans son propre commit.
 
 ### Zone rules
 
@@ -171,4 +215,7 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| << zone >> | `<< **/src/… /** >>` | .claude/rules/<< zone >>.md | << one line >> |
+| api-modules | `**/apps/api/src/modules/**` | .claude/rules/api-modules.md | module = dossier + index.ts, Zod en entrée, tests à l'interface sur vraie base |
+| api-db | `**/apps/api/src/db/**`, `**/apps/api/drizzle.config.ts`, `**/apps/api/src/modules/*/schema.ts` | .claude/rules/api-db.md | migrations drizzle-kit uniquement, immuables, RLS forcé, rôles |
+| web-fsd | `**/apps/web/src/**` | .claude/rules/web-fsd.md | couches FSD, index.ts par slice, réseau via @/shared/api, routes dans app/router.tsx |
+| api-client | `**/packages/api-client/**` | .claude/rules/api-client.md | contrat et types générés, jamais édités, `pnpm contract` |
