@@ -11,5 +11,8 @@ paths:
 - Accès base : `@InjectDrizzle()` (type `NodePgDatabase`), jamais un pool créé dans le module. Pas de repository abstrait au-dessus de Drizzle.
 - Domaine à invariants (habits, scoring, groups, billing) : fonctions TypeScript pures qui reçoivent horloge, fuseau et état en paramètres, sans Nest ni base.
 - Tests : `*.spec.ts` à côté du code. Ils passent par l'interface du module (route HTTP via `supertest` sur `setupApp(...)`, ou fonctions exportées par `index.ts`) et la vraie base de la sandbox ; jamais de mock de Drizzle. Un test d'acceptation se nomme `AC<n> — …`.
+- Helpers : un helper reste dans son module (fichier à côté du service) ; il ne descend dans `src/common/` que lorsqu'un 2e module en a besoin.
+- Validation : une seule fois, à la frontière (requête HTTP, webhook) par le schéma Zod ; à l'intérieur, les types sont de confiance, jamais re-validés. Une règle métier est un invariant du domaine (fonction pure, erreur métier), pas un raffinement Zod.
+- Erreurs : l'exception Nest qui correspond au cas (`NotFoundException`, `ConflictException`, `ForbiddenException`…), levée par le module. Jamais un `try/catch` qui construit un statut, jamais un filtre d'exception maison ; l'imprévu remonte tel quel en 500. Chaque erreur métier est documentée dans `index.ts`.
 
 Anchor: apps/api/src/modules/health/

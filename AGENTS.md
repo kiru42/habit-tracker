@@ -327,7 +327,7 @@ Intent write:      —
 Ops days:          7
 Ops window:        —
 Ops rollback threshold: —
-Protected paths:   []
+Protected paths:   ["packages/api-client/openapi.json", "packages/api-client/src/schema.d.ts"]
 Production commands: []
 Merge commands:    []
 Merge resolve:     —
@@ -413,7 +413,7 @@ Deployment logs:   —
 Error tracking:    —
 Performance signals: —
 Usage signals:     —
-Secret scan:       —
+Secret scan:       pnpm exec secretlint --maskSecrets "$ZTP_SCAN_DIR/**/*"
 Review history:    —
 Eval runner:       —
 Eval check:        —
@@ -493,7 +493,9 @@ touche `Sandbox schema`. PostgreSQL local : `pnpm db:up` (Docker, port 5433).
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| api-modules | `**/apps/api/src/modules/**` | .claude/rules/api-modules.md | module = dossier + index.ts, Zod en entrée, tests à l'interface sur vraie base |
+| api-modules | `**/apps/api/src/modules/**` | .claude/rules/api-modules.md | module = dossier + index.ts, Zod en entrée, helpers locaux, exceptions Nest, tests à l'interface sur vraie base |
 | api-db | `**/apps/api/src/db/**`, `**/apps/api/drizzle.config.ts`, `**/apps/api/src/modules/*/schema.ts` | .claude/rules/api-db.md | migrations drizzle-kit uniquement, immuables, RLS forcé, rôles |
-| web-fsd | `**/apps/web/src/**` | .claude/rules/web-fsd.md | couches FSD, index.ts par slice, réseau via @/shared/api, routes dans app/router.tsx |
+| web-fsd | `**/apps/web/src/**` | .claude/rules/web-fsd.md | couches FSD, index.ts par slice, réseau via @/shared/api, routes dans app/router.tsx, helpers en lib/, Zod en model/, erreurs loader → ErrorBoundary |
 | api-client | `**/packages/api-client/**` | .claude/rules/api-client.md | contrat et types générés, jamais édités, `pnpm contract` |
+| api-common | `**/apps/api/src/common/**` | .claude/rules/api-common.md | helpers purs transverses, sans métier, n'importe aucun module, ici seulement au 2e module |
+| api-config | `**/apps/api/src/config/**`, `**/apps/api/.env.example` | .claude/rules/api-config.md | variable déclarée dans `envSchema` et `.env.example`, lue via `loadEnv()`, validée au démarrage |
