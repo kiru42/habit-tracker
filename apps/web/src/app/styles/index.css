@@ -1,0 +1,9 @@
+/* Base minimale. Les tokens et composants arrivent avec /ztp-design-system. */
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}

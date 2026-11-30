@@ -1,0 +1,32 @@
+{
+  "name": "habit-tracker",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.18.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter api --filter web dev",
+    "test": "vitest run",
+    "typecheck": "pnpm -r --if-present typecheck && pnpm lint",
+    "lint": "pnpm -r --if-present lint",
+    "build": "pnpm -r --if-present build",
+    "e2e": "pnpm --filter web e2e",
+    "contract": "pnpm --filter api openapi && pnpm --filter @habit-tracker/api-client generate",
+    "contract:check": "pnpm contract && git diff --exit-code -- packages/api-client",
+    "db:up": "docker compose up -d --wait db"
+  },
+  "pnpm": {
+    "packageExtensions": {
+      "dependency-cruiser": {
+        "peerDependencies": {
+          "typescript": "*"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,2 +1,22 @@
 /docs/verif/
 /.ztp/evidence/
+
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# Secrets : seules les variables d'exemple sont versionnées
+.env
+.env.*
+!.env.example
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Worktrees des stories
+/.worktrees/
