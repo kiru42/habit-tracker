@@ -162,6 +162,9 @@ importers:
       oxlint:
         specifier: ^1.94.0
         version: 1.96.0(oxlint-tsgolint@7.0.2009)
+      prettier:
+        specifier: ^3.4.2
+        version: 3.10.1
       steiger:
         specifier: ^0.10.0
         version: 0.10.0(typescript@7.0.2)
