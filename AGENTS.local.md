@@ -135,7 +135,7 @@ Deployment logs:   —
 Error tracking:    —
 Performance signals: —
 Usage signals:     —
-Secret scan:       —
+Secret scan:       pnpm exec secretlint --maskSecrets "$ZTP_SCAN_DIR/**/*"
 Review history:    —
 Eval runner:       —
 Eval check:        —

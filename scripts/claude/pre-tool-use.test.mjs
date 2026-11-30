@@ -130,3 +130,16 @@ test('git push --all / git push --mirror origin depuis une branche feature → d
   assert.equal(bash(repos.feature, 'git push --mirror'), 'deny');
   assert.equal(bash(repos.feature, 'git push --mirror origin'), 'deny');
 });
+
+test('cat / grep / sed -n d’un .env.local → deny', () => {
+  assert.equal(bash(repos.feature, 'cat apps/api/.env.local'), 'deny');
+  assert.equal(bash(repos.feature, 'grep DATABASE_URL apps/api/.env.local'), 'deny');
+  assert.equal(bash(repos.feature, "sed -n '1,5p' .env"), 'deny');
+  assert.equal(bash(repos.feature, 'pnpm test && head apps/*/.env*'), 'deny');
+});
+
+test('.env.example lisible ; sed -i et cp vers .env.local permis', () => {
+  assert.equal(bash(repos.feature, 'cat apps/api/.env.example'), null);
+  assert.equal(bash(repos.feature, "sed -i '' 's/^PORT=.*/PORT=3004/' apps/api/.env.local"), null);
+  assert.equal(bash(repos.feature, 'cp apps/api/.env.example apps/api/.env.local'), null);
+});
