@@ -20,6 +20,11 @@ de chaque story est rouge par design.
      `PostgreSQL injoignable sur le port 5433 — lance \`pnpm db:up\` puis relance le push
      (ou git push --no-verify pour passer outre).` et sort en code ≠ 0 ;
   2. lance `pnpm test` ; code ≠ 0 → le push est refusé.
+  3. *(extension validée après la PR)* avant la sonde DB, lance `pnpm typecheck` (inclut
+     `pnpm lint` → depcruise : frontières des modules API et connexion privileged réservée à
+     billing/reminders/groups ; Steiger : couches FSD et `index.ts` seule entrée d'un slice),
+     puis `pnpm contract:check` (contrat `packages/api-client` à jour). Le premier échec
+     refuse le push. Ordre : typecheck → contract:check → sonde DB → tests.
 - Aucun hook `pre-commit` n'existe.
 - Trois cas prouvés (voir Vérification) : vert → 0, test cassé → ≠ 0, base absente → message + ≠ 0.
 
@@ -51,3 +56,8 @@ Pas de vrai `git push`, pas d'E2E, pas de build.
 2. [x] Écrire `.husky/pre-push` (sonde DB + `pnpm test`), exécutable.
 3. [x] Vérifications 1 à 4, consignées dans `docs/verif/husky-pre-push.md`.
 4. [x] Commit unique `chore: hook husky pre-push qui lance les tests`.
+5. [x] Extension : `pnpm typecheck` puis `pnpm contract:check` dans `.husky/pre-push`.
+   Vérif (une fois chacune) : `sh .husky/pre-push` → exit 0 ; une violation de typecheck
+   temporaire non commitée → exit ≠ 0 et tests non lancés. Second commit
+   `chore: pre-push lance aussi typecheck et contract:check` (branche déjà poussée : pas
+   d'amend).
