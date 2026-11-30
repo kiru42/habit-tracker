@@ -1,10 +1,22 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(pnpm test*)",
+      "Bash(pnpm exec vitest run*)",
+      "Bash(pnpm lint*)",
+      "Bash(pnpm typecheck*)",
+      "Bash(pnpm build*)"
+    ],
     "deny": [
       "Bash(npm install*)",
       "Bash(npm i *)",
       "Bash(npm ci*)",
       "Bash(yarn*)",
+      "Bash(rm -rf*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main*)",
+      "Bash(git push --force*)",
       "Read(**/.env)",
       "Read(**/.env.local)",
       "Read(**/.env.*.local)",
@@ -19,6 +31,17 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude/pre-tool-use.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude/post-tool-use.mjs\""
           }
         ]
       }

@@ -1,10 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
 import { ApiOkResponse } from '@nestjs/swagger';
-import { sql } from 'drizzle-orm';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { toOpenApiSchema } from '../../common/openapi-schema.js';
+import { HealthService } from './health.service.js';
 
 export const healthResponseSchema = z.object({
   status: z.literal('ok'),
@@ -15,13 +13,13 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
 @Controller('health')
 export class HealthController {
-  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+  constructor(private readonly health: HealthService) {}
 
   /** Vivacité de l'API et de sa base — utilisé par le smoke test de production. */
   @Get()
   @ApiOkResponse({ schema: toOpenApiSchema(healthResponseSchema) })
   async check(): Promise<HealthResponse> {
-    await this.db.execute(sql`select 1`);
+    await this.health.pingDatabase();
     return { status: 'ok', database: 'up' };
   }
 }
