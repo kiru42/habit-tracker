@@ -1,6 +1,7 @@
 import { CalendarCheck, ListChecks, Users } from 'lucide-react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { HomePage, homeLoader } from '@/pages/home';
+import { PrivacyPage, TermsPage } from '@/pages/legal';
 import {
   DisplayNameFormSamplePage,
   DocumentSamplePage,
@@ -28,8 +29,8 @@ const sampleAccountMenu: AppAccount = {
   name: sampleAccount.name,
   links: [
     { to: '/gabarits/profil/nom', label: 'Profil' },
-    { to: '#cgu', label: 'CGU' },
-    { to: '#confidentialite', label: 'Confidentialité' },
+    { to: '/cgu', label: 'CGU' },
+    { to: '/confidentialite', label: 'Confidentialité' },
     { to: '/', label: 'Déconnexion' },
   ],
 };
@@ -61,14 +62,29 @@ const templateSampleRoutes: RouteObject[] = [
   },
 ];
 
+// Pied de page de toutes les pages publiques : les pages légales.
+const publicLinks: PublicLink[] = [
+  { to: '/cgu', label: 'CGU' },
+  { to: '/confidentialite', label: 'Confidentialité' },
+];
+
 // Toutes les routes sont déclarées ici, dans la couche app (ADR 005, mode data).
 // La table est exportée pour que les tests montent la vraie table dans un routeur mémoire.
+// Toute page publique (accueil, pages légales, puis connexion et inscription) se range dans
+// le groupe `PublicShell` et hérite de son pied de page.
 export const routes: RouteObject[] = [
   {
-    path: '/',
-    Component: HomePage,
-    loader: homeLoader,
-    HydrateFallback: () => null,
+    element: <PublicShell links={publicLinks} />,
+    children: [
+      {
+        path: '/',
+        Component: HomePage,
+        loader: homeLoader,
+        HydrateFallback: () => null,
+      },
+      { path: '/cgu', Component: TermsPage },
+      { path: '/confidentialite', Component: PrivacyPage },
+    ],
   },
   ...(import.meta.env.DEV ? templateSampleRoutes : []),
 ];
