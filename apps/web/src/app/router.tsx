@@ -1,6 +1,15 @@
 import { CalendarCheck, ListChecks, Users } from 'lucide-react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { HomePage, homeLoader } from '@/pages/home';
+import {
+  createHabitAction,
+  deleteHabitAction,
+  HabitDetailPage,
+  HabitFormPage,
+  habitLoader,
+  HabitsListPage,
+  habitsListLoader,
+  updateHabitAction,
+} from '@/pages/habits';
 import { PrivacyPage, TermsPage } from '@/pages/legal';
 import {
   DisplayNameFormSamplePage,
@@ -68,20 +77,54 @@ const publicLinks: PublicLink[] = [
   { to: '/confidentialite', label: 'Confidentialité' },
 ];
 
+// Démo CRUD jetable (branche demo/crud-design) : les habits à la racine, sous `AppShell`.
+const demoTabs: AppTab[] = [
+  { to: '/', label: 'Habits', icon: <ListChecks /> },
+  ...(import.meta.env.DEV
+    ? [{ to: '/gabarits/groupes', label: 'Groupe', icon: <Users /> }]
+    : []),
+];
+
+const demoAccount: AppAccount = {
+  name: 'Démo',
+  links: [
+    { to: '/cgu', label: 'CGU' },
+    { to: '/confidentialite', label: 'Confidentialité' },
+  ],
+};
+
 // Toutes les routes sont déclarées ici, dans la couche app (ADR 005, mode data).
 // La table est exportée pour que les tests montent la vraie table dans un routeur mémoire.
 // Toute page publique (accueil, pages légales, puis connexion et inscription) se range dans
 // le groupe `PublicShell` et hérite de son pied de page.
 export const routes: RouteObject[] = [
   {
+    element: <AppShell tabs={demoTabs} account={demoAccount} />,
+    HydrateFallback: () => null,
+    children: [
+      { path: '/', Component: HabitsListPage, loader: habitsListLoader },
+      {
+        path: '/habits/nouvelle',
+        Component: HabitFormPage,
+        action: createHabitAction,
+      },
+      {
+        path: '/habits/:id',
+        Component: HabitDetailPage,
+        loader: habitLoader,
+      },
+      {
+        path: '/habits/:id/modifier',
+        Component: HabitFormPage,
+        loader: habitLoader,
+        action: updateHabitAction,
+      },
+      { path: '/habits/:id/supprimer', action: deleteHabitAction },
+    ],
+  },
+  {
     element: <PublicShell links={publicLinks} />,
     children: [
-      {
-        path: '/',
-        Component: HomePage,
-        loader: homeLoader,
-        HydrateFallback: () => null,
-      },
       { path: '/cgu', Component: TermsPage },
       { path: '/confidentialite', Component: PrivacyPage },
     ],
