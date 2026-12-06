@@ -1,90 +1,69 @@
 # Revue des stories — habit-tracker
 
-> Relecture à contexte neuf de `docs/stories.md`, comparé à `docs/prd.md`. Aucun intent n'est lié. Chaque problème est classé critical, major ou minor.
+> Relecture à contexte neuf de `docs/stories.md` (22 stories), comparé à `docs/prd.md` et à l'intent accepté qui y est lié. Chaque problème est classé critical, major ou minor.
 
 Sources relues :
-- `docs/prd.md` au commit `9999331` sur `main`, working tree propre. `docs/stories.md` cite `c7afd05` comme source. Le relecteur n'a pas pu vérifier avec `git log` que le PRD n'a pas changé depuis `c7afd05`. Les messages des commits récents (`e371c05` à `9999331`) ne parlent que des stories, de leur revue, du chiffrage, du devis et des lots. Le PRD présent est cohérent avec les stories : 17 features, et les exclusions sont respectées.
-- `docs/stories.md` au commit `9999331` : 20 stories, toutes avec `Source: docs/prd.md`.
-- Intents : aucun. `docs/intents/` n'existe pas, ce qui est normal au cadrage initial. Aucune source n'est inaccessible.
-- La revue précédente (`docs/reviews/stories.md`) a aussi été relue, pour suivre les points qu'elle avait relevés.
+- `docs/prd.md` sur `main` à HEAD `cf6b80c`. `docs/stories.md` cite le PRD au commit `c7afd05`. L'invariance du PRD depuis `c7afd05` n'a pas été prouvée sans shell ; le contenu actuel (17 features, 21 exclusions) est cohérent avec s01 à s20.
+- `docs/intents/i001-landing-waitlist.md` : source `repo`, `validated: yes`, `validated-by: Kiruban Premkumar`, `validated-at: 2026-12-06T22:26:43Z`, commité en `e7739fc`, section Stories liée en `cf6b80c`. Aucun intent tracker. Aucune source inaccessible.
+- `docs/stories.md` à HEAD `cf6b80c` : s01 à s20 ont pour source `docs/prd.md`, s21 et s22 ont pour source `docs/intents/i001-landing-waitlist.md`.
+- Contexte : revue précédente `docs/reviews/stories.md`, `docs/architecture.md` (email : « fournisseur non choisi, derrière un port », rattaché à s03).
 
 ## Couverture du périmètre
-| Feature du PRD | Couverte par | OK ? |
+| Feature du PRD / résultat attendu de l'intent | Couverte par | OK ? |
 |---|---|---|
 | Compte : inscription / connexion par email, CGU | s02-signup-login | ✅ |
 | Mot de passe oublié par email | s03-password-reset | ✅ |
-| Profil : nom affiché | s02 (saisie), s04-edit-display-name (modification) | ✅ |
-| Pages CGU et politique de confidentialité | s01-legal-pages | ✅ |
+| Profil : nom affiché | s02 (saisie), s04-edit-display-name | ✅ |
+| Pages CGU et confidentialité | s01-legal-pages | ✅ |
 | Habits quotidiennes : créer, modifier, archiver | s05-manage-habits | ✅ |
 | Valider, annuler le jour même, historique, pas de rétroactif | s06-check-habit | ✅ |
-| Points et séries (jours manqués, jour local) | s07-points-streaks | ✅ |
-| Groupe : créer, lien permanent, rejoindre, 1 groupe, 10 max | s08-create-join-group | ✅ |
-| Groupe : quitter, retrait par l'admin, transfert d'admin, groupe vide supprimé | s09-leave-group | ✅ |
-| Classement hebdo (taux, ex-aequo, points sans départage, lundi–dimanche local, à jour à l'ouverture) | s10-weekly-leaderboard | ✅ |
-| Fil d'activité (à jour à l'ouverture) | s11-activity-feed | ✅ |
-| Supprimer son compte et ses données | s12-delete-account (cas premium : s14 AC6, s16 AC4-AC5) | ✅ |
-| Premium via la page hébergée, mensuel, prix unique, sans essai | s14-subscribe-premium | ✅ |
-| Notifications du prestataire (paiement, échec, annulation) | s14 (paiement, signature), s15-subscription-sync (échec, annulation, idempotence, ordre, compte supprimé) | ✅ |
-| Gérer son abonnement via l'espace client | s16-manage-subscription | ✅ |
-| Limite de 3 habits en gratuit et downgrade (gel, séries, points, signal, réactivation, désordre) | s13-free-habit-limit, s17-downgrade-freeze (désordre : s15 AC4) | ✅ |
-| Rappels push (heure optionnelle, fuseau, non validée, permission refusée) | s18-habit-reminders | ✅ |
-| Temps réel du classement et du fil | s19-live-leaderboard (4) + s20-live-feed (3) : la feature notée 5 est découpée | ✅ |
+| Points et séries | s07-points-streaks | ✅ |
+| Groupe : créer, lien permanent, rejoindre, un seul groupe, 10 max | s08-create-join-group | ✅ |
+| Groupe : quitter, retrait, transfert d'admin, groupe vide supprimé | s09-leave-group | ✅ |
+| Classement hebdomadaire (base) | s10-weekly-leaderboard | ✅ |
+| Fil d'activité (base) | s11-activity-feed | ✅ |
+| Supprimer son compte et ses données | s12-delete-account (+ s14 AC6, s16 AC4-AC5) | ✅ |
+| Abonnement premium, page hébergée | s14-subscribe-premium | ✅ |
+| Notifications du prestataire | s14 (paiement, signature), s15-subscription-sync | ✅ |
+| Gérer son abonnement, espace client | s16-manage-subscription | ✅ |
+| Limite de 3 habits et downgrade | s13-free-habit-limit, s17-downgrade-freeze | ✅ |
+| Rappels push | s18-habit-reminders | ✅ |
+| Temps réel du classement et du fil (5, découpée) | s19-live-leaderboard (4), s20-live-feed (3) | ✅ |
+| i001 : landing publique sur `/` qui recrute, depuis un lien partagé | s21-landing-page | ✅ |
+| i001 : 30 inscrits confirmés au lancement (email seul, consentement, double opt-in, compte lu hors de l'app) | s22-waitlist-signup | ✅ |
+| i001, contrainte RGPD : « les adresses sont supprimées après le lancement » | aucune story ni voie nommée (question ouverte (b)) | ⚠️ constat 4 |
 
-- [x] Chaque feature du tableau « In scope (core loop) » est livrée par au moins une story. Les 17 features du critère de succès 1 sont toutes couvertes.
-- [x] Intents liés : sans objet, aucun n'est lié.
-
-Le calcul du signal de l'hypothèse est sorti des stories et passe par `/ztp-chore`. C'est cohérent : le PRD le définit comme un calcul sur les données de production, sans écran. Les dates dont il a besoin sont conservées : création et archivage (s05), arrivée et départ (s09), gel et dégel (s17).
+- [x] Chaque feature du tableau « In scope (core loop) » est livrée par au moins une story.
+- [x] L'intent lié est accepté et son résultat attendu est couvert. Aucune source tracker.
 
 ## Hors périmètre
-- [x] Aucune exclusion du PRD n'est modifiée, donc aucun intent n'est requis :
-  - le lien d'invitation reste permanent (s08) ;
-  - l'admin ne peut pas supprimer le groupe (s09 AC4 : suppression seulement quand le groupe est vide) ;
-  - il n'y a ni résiliation ni facturation dans l'app (s16) ;
-  - il n'y a ni notification quand un ami valide, ni commentaire ou réaction (s11, s20) ;
-  - il n'y a ni vérification d'email ni connexion sociale (s02).
-- [x] Aucune story ne dépasse le périmètre.
-  - La règle « un compte premium ne peut être supprimé qu'après une résiliation programmée » (s14 AC6, s16 AC5) restreint une feature du périmètre sans réintroduire d'exclusion. Elle découle de l'exclusion « résiliation hors app ».
-  - s16 AC2 (un ex-premium garde l'accès à l'espace client pour ses factures) reste dans « Gérer son abonnement ».
+- [x] L'exclusion « Vérification de l'email » a un changement explicite et approuvé (Scope decisions de i001 : double opt-in pour la liste d'attente seulement, maintenu exclu pour les comptes). s22 s'y tient, s02 n'y touche pas.
+- [x] L'exclusion « Back-office, écran de statistiques » est respectée : s22, aucun écran, compte lu en SQL ou via `/ztp-ops`.
+- [x] Aucune story ne dépasse le périmètre. Landing et liste d'attente sont des stories à part ; email d'annonce et suppression des adresses explicitement hors de s22.
 
 ## Qualité des stories
-- [x] Chaque story est une tranche livrable de bout en bout, aucune n'est une couche technique. s19 installe la brique temps réel à l'intérieur d'une valeur utilisateur.
-- [x] Chaque critère d'acceptation peut devenir un test. Les critères liés au temps et aux fuseaux sont concrets (s02 AC6, s06, s10 AC3 avec UTC-5 : l'exemple est juste). Restent de petites imprécisions, voir les constats 1 à 3.
-- [x] Les agentic notes sont présentes et utiles : minuit local, concurrence sur la limite de 10, signature, idempotence, ordre des événements, dates à conserver, état transitoire entre s14 et s16.
-- [x] La complexité est notée sur chaque story, il ne reste aucun 5. Chaque 4 (s09, s14, s15, s17, s18, s19) énonce son risque.
+- [x] Chaque story est une tranche livrable de bout en bout ; aucune couche technique (port email dans s22, brique temps réel dans s19).
+- [ ] Chaque critère peut devenir un test. Exceptions : s21 AC2 (constat 1), s22 AC3 seconde moitié (constat 3).
+- [x] Agentic notes présentes et utiles.
+- [x] Complexité notée partout, aucun 5. Chaque 4 énonce son risque : s09, s14, s15, s17, s18, s19, s22.
 
 ## La liste dans son ensemble
-- [x] L'ordre des dépendances s'exécute de haut en bas, sans cycle. Toutes les dépendances déclarées pointent vers des stories antérieures. Les mentions vers l'avant (s02 vers s06/s18, s12 vers s14/s16, s13 vers s14/s17) sont informatives et ne supposent aucun travail encore à venir. s17 AC2 agit sur le classement (s10), qui lui est acquis par transitivité (s15 → s14 → s12 → s10).
-- [x] Les ids s01 à s20 sont bien formés (`s<number>-<slug>`), uniques et courts.
-- [x] Pas de chevauchement :
-  - la suppression de compte est répartie en séquence entre s12, s14 et s16 ;
-  - les notifications du prestataire sont réparties entre s14 et s15 ;
-  - la limite (s13) et sa levée (s14 AC4) sont complémentaires, de même que la limite et le gel (s17 AC6).
-
-Suivi de la revue précédente : les sept constats minor sont traités.
-- n° 1 : la note de s14 accepte l'état transitoire.
-- n° 2 : s15 AC5.
-- n° 3 : s16 AC2.
-- n° 4 : s10 AC2 (« points gagnés dans la semaine »).
-- n° 5 : s02 AC6 et Q1 tranchée.
-- n° 6 : note de s10 (« jour local en cours inclus »).
-- n° 7 : s17 AC6 et AC7.
+- [ ] Ordre des dépendances : aucun cycle, mais s21 AC2 suppose le formulaire de s22, qui dépend de s21 (constat 1). Le prérequis de cadrage de s21 (layout public et blocs de landing par `/ztp-design-system`) est déclaré ; `docs/design-system.md` n'en contient encore aucun.
+- [x] Ids s01 à s22 bien formés, uniques, courts.
+- [ ] Chevauchement : prestataire et port email revendiqués de façon contradictoire par s03 et s22 (constat 2).
 
 ## Constats
-1. **minor — s17 AC3.** « Le gel ne casse pas la série » ne dit pas ce que la série devient après la réactivation. Deux questions restent ouvertes :
-   - les jours passés gelés comptent-ils comme manqués ?
-   - la série reprend-elle sa valeur d'avant le gel ?
-
-   Le test dépend de cette lecture, et s07 AC3 (un jour manqué remet la série à 0) pourrait le contredire. Il faut préciser le résultat attendu au réabonnement.
-2. **minor — s20.** s19 a deux critères qui manquent pour le fil :
-   - s19 AC3 : un membre parti ou retiré cesse de recevoir les mises à jour ;
-   - s19 AC4 : rattrapage au retour de la connexion.
-
-   s20 AC3 ne couvre l'arrêt après le départ que par déduction (« son propre groupe »). Si la brique de s19 ne coupe pas l'abonnement du fil, un membre retiré pourrait continuer à voir les validations du groupe. Il vaut mieux l'écrire en critère.
-3. **minor — s11 AC1 / notes.** Le nombre d'éléments du fil (« une limite raisonnable ») et ce que veut dire « récentes » ne sont pas fixés. AC1 reste testable sur l'ordre et le contenu, mais la borne sera décidée par l'implémentation sans arbitrage produit. Fixer un nombre rendrait le critère exact.
-4. **minor — sources.** `docs/stories.md` cite le PRD au commit `c7afd05`, la revue porte sur `9999331`. Le relecteur n'a pas pu prouver que le PRD est resté identique entre les deux. Rien ne l'indique, et le contenu actuel est entièrement couvert.
+1. **major — s21-landing-page AC2 / dépendances.** AC2 dépend du formulaire livré par s22, qui dépend de s21. Livrée seule, s21 ne peut pas satisfaire AC2 : le test passerait sur une ancre vide (test qui ment). La note renvoie au plan (ordre s21 → s22, qui ne résout rien, ou « fusion des deux livraisons », contraire à une story = une branche = une PR) ; l'ordre relève de cette revue, pas de `/ztp-plan`. Risque : landing en production avec un appel à l'action qui ne mène nulle part. Correction attendue : déplacer AC2 dans s22 et retirer « à trancher au plan ».
+2. **minor — s03 / s22, notes.** s03 : « prestataire à choisir à l'architecture » ; `docs/architecture.md` rattache l'email à s03 ; s22 : « première story qui envoie un email… ADR dans cette story… réutilisé par s03 » ; l'intent dit « avant s03 », mais s03 ne dépend pas de s22. Risque : double port ou double ADR, ou risque de s22 faux. Correction : aligner la note de s03 (réutilise le port et l'ADR de s22 si s22 est livrée avant, sinon l'inverse).
+3. **minor — s22 AC3.** « seules les inscriptions confirmées sont comptées » n'a aucune surface produit. La finalité affichée à côté du consentement (contrainte RGPD de l'intent) n'est que dans les notes. Correction : reformuler AC3 sur l'état observable (en attente / confirmée) et ajouter un critère sur la finalité affichée.
+4. **minor — couverture i001, RGPD.** La suppression des adresses après le lancement n'a ni story ni voie nommée. Correction : la nommer en tête de `docs/stories.md`, comme le calcul du signal (`/ztp-chore` ou ticket après le lancement).
+5. **minor — s17 AC3 (reporté, non traité).** Série au dégel non définie (jours gelés manqués ? valeur reprise ?) ; contradiction possible avec s07 AC3.
+6. **minor — s20 (reporté, non traité).** Pas de critère pour un membre parti qui cesse de recevoir le fil (équivalent s19 AC3), ni de rattrapage après coupure (équivalent s19 AC4).
+7. **minor — s11 AC1 / notes (reporté, non traité).** Borne du fil et sens de « récentes » non fixés.
+8. **minor — sources.** Stories citant le PRD à `c7afd05`, revue à `cf6b80c` ; absence de changement non prouvée sans shell.
 
 ## Verdict
-Aucun problème critical ni major. La couverture des 17 features est complète, il n'y a aucune fuite hors périmètre, l'ordre est exécutable et il ne reste aucun 5. Les quatre constats minor sont à trancher avant le plan des stories concernées : s17, s20 et s11.
+Couverture complète du PRD (17 features) et de l'intent i001 ; aucune fuite hors périmètre ; aucun 5 ; ids valides. Un constat major bloque : s21 AC2 référence vers l'avant s22, et la note propose une fusion de livraisons contraire à une story = une PR. Correction en markdown : déplacer AC2 dans s22.
 
-Max severity: minor
-Stories ready: yes
+Max severity: major
+Stories ready: no
