@@ -57,8 +57,9 @@ describe('pages publiques et pages légales', () => {
     );
   });
 
-  it('AC3 — le pied de page de /, /cgu et /confidentialite lie les deux pages', async () => {
-    for (const path of ['/', '/cgu', '/confidentialite']) {
+  it('AC3 — le pied de page de /cgu et /confidentialite lie les deux pages', async () => {
+    // Démo demo/crud-design : / est la liste des habits, sous AppShell (sans pied de page).
+    for (const path of ['/cgu', '/confidentialite']) {
       const { unmount } = renderAt(path);
 
       const footerNav = await screen.findByRole('navigation', {
