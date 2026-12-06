@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "pnpm -r --parallel --filter api --filter web dev",
     "test": "vitest run",
+    "test:unit": "vitest run .unit.spec.ts .test.tsx",
+    "test:int": "vitest run --project api .int.spec.ts apps/api/src/db/ access-policy.spec.ts",
     "typecheck": "pnpm -r --if-present typecheck && pnpm lint",
     "lint": "pnpm -r --if-present lint",
     "build": "pnpm -r --if-present build",
@@ -16,6 +18,7 @@
     "contract": "pnpm --filter api openapi && pnpm --filter @habit-tracker/api-client generate",
     "contract:check": "pnpm contract && git diff --exit-code -- packages/api-client",
     "db:up": "docker compose up -d --wait db",
+    "db:reset": "pnpm --filter api db:reset",
     "prepare": "husky"
   },
   "pnpm": {
