@@ -1,4 +1,5 @@
 # Base locale (dev et sandboxes des stories). Une base par story dans ce même cluster.
+name: habit-tracker
 services:
   db:
     image: postgres:18
