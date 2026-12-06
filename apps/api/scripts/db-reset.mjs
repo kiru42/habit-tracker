@@ -3,15 +3,17 @@
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import pg from 'pg';
+// Même garde que la configuration de test (Node exécute le TypeScript directement).
+import { assertLocalDatabaseUrl } from '../src/common/local-database.ts';
 
-const target = new URL(process.env.DATABASE_URL ?? '');
+const target = assertLocalDatabaseUrl(process.env.DATABASE_URL);
+// L'URL d'administration (celle qui exécute le drop) passe la même garde.
+assertLocalDatabaseUrl(process.env.DATABASE_ADMIN_URL, 'DATABASE_ADMIN_URL');
 const admin = process.env.DATABASE_ADMIN_URL;
-if (!admin) throw new Error('DATABASE_ADMIN_URL manquant (.env.local)');
-if (!['localhost', '127.0.0.1'].includes(target.hostname)) {
-  throw new Error(`db:reset refuse un hôte non local : ${target.hostname}`);
-}
 const name = target.pathname.slice(1);
 if (!/^[a-z0-9_]+$/.test(name)) throw new Error(`Nom de base invalide : ${name}`);
+// L'hôte visé, montré avant toute action.
+console.log(`db:reset → hôte ${target.hostname}:${target.port}, base ${name}`);
 
 const client = new pg.Client({ connectionString: admin });
 await client.connect();

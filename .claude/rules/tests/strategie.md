@@ -24,6 +24,9 @@ Quoi tester et combien, au sein d'une story : skill `testing-doctrine` (`Test bu
 | Contrôle | Commande | Quand |
 |---|---|---|
 | Tests unitaires + intégration + composant | `pnpm test` (après `pnpm db:up`) | fin d'exécution, pre-push |
+| Tests unitaires + composant seuls | `pnpm test:unit` (`*.unit.spec.ts`, `*.test.tsx`) : sans base ni réseau | boucle de travail, base arrêtée comprise |
+| Tests d'intégration seuls | `pnpm test:int` (`*.int.spec.ts`, `apps/api/src/db/`, `access-policy.spec.ts`), après `pnpm db:up` | boucle de travail sur SQL |
+| Reset de la base de la sandbox | `pnpm db:reset` : affiche l'hôte visé avant d'agir ; seed reporté à s02 (aucune table avant) | avant un test sur données propres, jamais sur une base partagée en cours d'usage |
 | Typage | `pnpm typecheck` (enchaîne `pnpm lint`) | après la dernière modification, pre-commit, pre-push |
 | Lint + frontières | `pnpm lint` (oxlint, dependency-cruiser, Steiger) | inclus dans `pnpm typecheck` |
 | Contrat | `pnpm contract:check` | toute route ajoutée ou modifiée, pre-push |
@@ -34,6 +37,11 @@ Quoi tester et combien, au sein d'une story : skill `testing-doctrine` (`Test bu
 | Revue | `/ztp-review` : `docs/reviews/<id>.md` termine par `Ship allowed: yes` | avant ship |
 | Contrôle visuel | écran de la story ouvert dans Chromium profil Pixel 7 (`pnpm dev`) : on cherche ce qui est cassé, sans rien mesurer | stories avec écran |
 | Test humain | le porteur sur son téléphone : notification push reçue (s18), paiement en mode test du prestataire (s14–s16) | avant ouverture au panel |
+
+Garde : la configuration de test de l'API (`apps/api/vitest.config.ts`) refuse un
+`DATABASE_URL`, et `pnpm db:reset` un `DATABASE_URL` ou un `DATABASE_ADMIN_URL`, dont l'hôte
+n'est pas `localhost` ou `127.0.0.1`, avant toute connexion
+(`apps/api/src/common/local-database.ts`).
 
 ## Règles à protéger
 | Couche | Règle | Risque si elle saute | Niveau | Fichier |
