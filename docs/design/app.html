@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — l'app (Bonbon)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  html { background: #e9ddd5; }
+  html[data-theme="dark"] { background: #120d0e; }
+  body { padding: 24px; background: transparent; }
+  .top { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; color: var(--foreground); }
+  .phone {
+    width: 412px; height: 860px; background: var(--background); border-radius: 28px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 20px 50px rgb(0 0 0 / .2);
+  }
+  .screen { display: none; flex: 1; flex-direction: column; overflow: auto; }
+  .screen.on { display: flex; }
+  /* Layout : en-tête d'écran, zone principale, barre d'onglets en bas */
+  .head { padding: 36px 20px 8px; display: flex; align-items: center; gap: 16px; }
+  .head .date { color: var(--muted-foreground); font-weight: 700; font-size: 14px; }
+  main { padding: 8px 16px 24px; display: grid; gap: 12px; align-content: start; }
+  nav.tabs {
+    display: flex; justify-content: space-around; padding: 10px 8px 20px; background: var(--card);
+    border-top: 2px solid var(--border); font-size: 12px; font-weight: 800;
+  }
+  nav.tabs a, nav.tabs span { display: grid; justify-items: center; gap: 4px; color: var(--muted-foreground); text-decoration: none; padding: 4px 10px; }
+  nav.tabs a::before, nav.tabs span::before { content: ""; width: 26px; height: 26px; border-radius: 10px; background: var(--muted); }
+  nav.tabs [aria-current="page"] { color: var(--link); }
+  nav.tabs [aria-current="page"]::before { background: var(--primary); }
+  nav.tabs span { opacity: .6; }
+  .habits { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .habit { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; }
+  .habit.done { background: var(--success-soft); border-color: transparent; }
+  .tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; font: 800 20px var(--font-display); }
+  .name { flex: 1; font: 800 var(--text-body) var(--font-body); }
+  .name small { display: block; font-size: var(--text-small); font-weight: 700; color: var(--muted-foreground); margin-top: 2px; }
+  .name a { color: var(--link); }
+  .ring { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--success) 0 var(--p), var(--muted) var(--p) 100%); flex: none; }
+  .ring b { width: 54px; height: 54px; border-radius: 50%; background: var(--background); display: grid; place-items: center; font: 800 19px var(--font-display); }
+  .auth { padding: 64px 24px 24px; display: grid; gap: 16px; }
+  .auth .muted { margin: 0; }
+  .icon-btn { width: 44px; min-height: 44px; padding: 0; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1 class="title">L'app — layout et écrans</h1>
+  <button class="btn secondary" id="theme">Passer en sombre</button>
+</div>
+
+<div class="phone">
+  <!-- s02 — Connexion -->
+  <section class="screen" id="connexion" aria-label="Connexion">
+    <div class="auth">
+      <p class="display">Content de te revoir</p>
+      <p class="muted">Connecte-toi pour retrouver tes habits.</p>
+      <div><label class="label" for="email">Email</label><input class="input" id="email" type="email" value="lea.martin@etu.univ.fr"></div>
+      <div><label class="label" for="pwd">Mot de passe</label><input class="input" id="pwd" type="password" value="motdepasse"></div>
+      <a class="btn block" href="#aujourdhui">Se connecter</a>
+      <a class="btn ghost" href="#connexion">Mot de passe oublié ?</a>
+      <p class="muted" style="text-align:center">Pas encore de compte ? <a href="#connexion" style="color:var(--link);font-weight:800">Créer un compte</a></p>
+    </div>
+  </section>
+
+  <!-- s06 — Aujourd'hui -->
+  <section class="screen" id="aujourdhui" aria-label="Aujourd'hui">
+    <div class="head"><div class="ring" style="--p:50%"><b>2/4</b></div><div><div class="date">Samedi 6 décembre</div><h2 class="display">Aujourd'hui</h2></div></div>
+    <main>
+      <div class="cheer">Bien joué ! Encore deux et ta journée est complète.</div>
+      <ul class="habits">
+        <li class="card habit done"><span class="tile" style="background:var(--tile-1)">L</span><span class="name">Lire 20 minutes<small>Faite · <a href="#aujourdhui">annuler</a></small></span><button class="btn success icon-btn" aria-label="Faite, annuler">✓</button></li>
+        <li class="card habit done"><span class="tile" style="background:var(--tile-2)">R</span><span class="name">Réviser 30 min sans téléphone<small>Faite · <a href="#aujourdhui">annuler</a></small></span><button class="btn success icon-btn" aria-label="Faite, annuler">✓</button></li>
+        <li class="card habit"><span class="tile" style="background:var(--tile-3)">B</span><span class="name">Boire 1,5 L d'eau<small>À faire</small></span><button class="btn">Fait</button></li>
+        <li class="card habit"><span class="tile" style="background:var(--tile-4)">R</span><span class="name">Ranger mon bureau<small>À faire</small></span><button class="btn">Fait</button></li>
+      </ul>
+    </main>
+    <nav class="tabs" style="margin-top:auto"><a href="#aujourdhui" aria-current="page">Aujourd'hui</a><a href="#habits">Habits</a><span>Groupe</span><span>Profil</span></nav>
+  </section>
+
+  <!-- s05 — Mes habits -->
+  <section class="screen" id="habits" aria-label="Mes habits">
+    <div class="head"><h2 class="display" style="flex:1">Mes habits</h2><a class="btn" href="#habits">Ajouter</a></div>
+    <main>
+      <ul class="habits">
+        <li class="card habit"><span class="tile" style="background:var(--tile-1)">L</span><span class="name">Lire 20 minutes<small>Depuis le 12 novembre</small></span><button class="btn secondary">Modifier</button></li>
+        <li class="card habit"><span class="tile" style="background:var(--tile-2)">R</span><span class="name">Réviser 30 min sans téléphone<small>Depuis le 18 novembre</small></span><button class="btn secondary">Modifier</button></li>
+        <li class="card habit"><span class="tile" style="background:var(--tile-3)">B</span><span class="name">Boire 1,5 L d'eau<small>Depuis le 2 décembre</small></span><button class="btn secondary">Modifier</button></li>
+        <li class="card habit"><span class="tile" style="background:var(--tile-4)">R</span><span class="name">Ranger mon bureau<small>Depuis le 4 décembre</small></span><button class="btn secondary">Modifier</button></li>
+      </ul>
+      <a class="btn ghost" href="#habits">Voir les habits archivées</a>
+    </main>
+    <nav class="tabs" style="margin-top:auto"><a href="#aujourdhui">Aujourd'hui</a><a href="#habits" aria-current="page">Habits</a><span>Groupe</span><span>Profil</span></nav>
+  </section>
+</div>
+
+<script>
+  const show = () => {
+    const id = location.hash.slice(1) || "connexion";
+    for (const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === id);
+  };
+  addEventListener("hashchange", show); show();
+  const b = document.getElementById("theme"), h = document.documentElement;
+  const set = t => { h.dataset.theme = t; b.textContent = t === "dark" ? "Passer en clair" : "Passer en sombre"; };
+  set(new URLSearchParams(location.search).get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  b.onclick = () => set(h.dataset.theme === "dark" ? "light" : "dark");
+</script>
+</body>
+</html>

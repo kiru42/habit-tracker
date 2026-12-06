@@ -22,7 +22,7 @@ Ship confirmation: human
 Story track:       auto
 Flow threshold:    2
 Design source:     internal
-Design skill:      —
+Design skill:      frontend-design
 Design tool:       —
 Design validation: human
 Test budget:       25

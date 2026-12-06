@@ -1,0 +1,103 @@
+# Design System — habit-tracker
+
+## Direction
+**Bonbon** (direction B, choisie par le membre parmi trois propositions faites avec le skill
+`frontend-design`) : pastels pêche et menthe, gros boutons en relief, typographie ronde.
+Ambiance « chaleureux et doux » ; références Duolingo (validation qui donne envie de
+recommencer, ton complice) et Linear (sobriété de la mise en page). Cible : étudiants, téléphone,
+usage quotidien.
+Vitrines : docs/design/ — références, régénérées quand ce fichier change ; jamais la source.
+Directions écartées : docs/design/directions/ (a « Carnet », c « Jardin »).
+
+## Tokens
+Définis dans : `apps/web/src/app/styles/index.css` (variables CSS, branchées sur Tailwind v4 par
+`@theme inline` : `bg-primary`, `text-link`, `bg-tile-2`, `shadow-press`…). Noms alignés sur shadcn/ui.
+
+- Couleurs (clair / sombre) :
+
+| Token | Clair | Sombre | Usage |
+|---|---|---|---|
+| `background` / `foreground` | `#fff6ef` / `#3a2b2b` | `#221a1c` / `#fbeee8` | fond de page, texte |
+| `card` (= `popover`) | `#ffffff` | `#2e2427` | cartes, dialogues, champs, barre d'onglets |
+| `primary` / `primary-foreground` | `#ff8a65` / `#4a1d0e` | `#ff9a7a` / `#2a0f06` | action principale (texte foncé, jamais blanc) |
+| `primary-edge` | `#e5683f` | `#c9603f` | relief du bouton principal |
+| `link` | `#b03f24` | `#ff9a7a` | liens, bouton ghost, onglet actif |
+| `secondary` (= `accent`) / `secondary-foreground` | `#ffe3d6` / `#3a2b2b` | `#4a2c25` / `#fbeee8` | bouton secondaire, bandeau d'encouragement |
+| `muted` / `muted-foreground` | `#f1e2d6` / `#7a5f59` | `#40333a` / `#c0a8a2` | squelettes, pistes ; méta, aides, placeholder |
+| `border` / `input` | `#f1e2d6` / `#ead7c8` | `#40333a` / `#54444b` | bordures 2px ; bord des champs, relief du secondaire |
+| `ring` | `#ff8a65` | `#ff9a7a` | focus |
+| `success` / `success-foreground` | `#4cc38a` / `#0f3b25` | `#5cd69b` / `#0a2a1a` | « fait » : bouton validé, anneau |
+| `success-edge` / `success-soft` | `#2f9f69` / `#dcf5e8` | `#2f9f69` / `#1f3b2f` | relief ; fond d'une carte faite, badge |
+| `destructive` / `destructive-soft` | `#b91c1c` / `#fde2df` | `#ff8a80` / `#3d1f1f` | action destructive (texte `background`), erreur ; fond d'alerte |
+| `tile-1` … `tile-4` | `#ffe3d6` `#e6e1ff` `#d9f1fb` `#fff0c2` | `#4a2c25` `#352f52` `#213e4a` `#4a3f1d` | pastille d'initiale d'une habit, en rotation |
+
+- Typographie : titres **Baloo 2** 800 (`font-heading`), texte **Nunito** variable (`font-sans`),
+  auto-hébergées (Fontsource, aucune requête vers un tiers). Échelle : `text-display` 32px (titre
+  d'écran, Baloo) · `text-title` 22px (titre de section/carte, Baloo) · `text-body` 17px Nunito 800
+  (nom d'habit) · `text-base` 16px Nunito 500 (texte, champs, boutons en 800) · `text-small` 13px
+  Nunito 700 (méta, aides, erreurs).
+- Espacement / rayons : échelle Tailwind (pas de 4px ; usage 4·8·12·16·20·24·32). Rayons
+  `rounded-sm` 10px · `rounded-md` 16px (boutons, champs, alertes) · `rounded-lg` 22px (cartes,
+  dialogues) · `rounded-full`. Relief : `--press` 4px, ombre pleine `shadow-press(-success|-secondary)`,
+  le bouton s'enfonce à l'appui.
+
+## Available components
+| Component | Source (installed here / already in the code) | Usage |
+|---|---|---|
+| `Button` | shadcn (Base UI), `@/shared/ui/button` — adapté | variantes `default` (action principale, relief), `success` (habit faite), `secondary`, `ghost` (action tertiaire), `destructive`, `link` ; tailles `default` 48px, `lg` 56px, `icon` 48px |
+| `Card` | shadcn, `@/shared/ui/card` — adapté | conteneur d'une ligne ou d'un bloc ; carte faite : `bg-success-soft border-transparent` |
+| `Input` | shadcn (Base UI), `@/shared/ui/input` — adapté | champ 48px ; `aria-invalid` pour l'erreur |
+| `Label` | shadcn, `@/shared/ui/label` — adapté | libellé de champ (via `Field`) |
+| `Alert` | shadcn, `@/shared/ui/alert` — adapté | erreur de chargement : `variant="destructive"` |
+| `Skeleton` | shadcn, `@/shared/ui/skeleton` | état chargement |
+| `Badge` | shadcn (Base UI), `@/shared/ui/badge` — adapté | statut court ; `success` pour « Faite » |
+| `AlertDialog` | shadcn (Base UI), `@/shared/ui/alert-dialog` — adapté | confirmation d'une action destructive (`AlertDialogAction variant="destructive"`) |
+| `ProgressRing` | créé ici, `@/shared/ui/progress-ring` | progression du jour (`value`/`max`), en tête de l'écran du jour |
+| `PageHeader`, `PageBody`, `PageList`, `Field` | créés ici, `@/shared/ui/page` | en-tête d'écran, corps, liste à 4 états, champ libellé + aide/erreur |
+
+Ajouter un composant shadcn : `pnpm dlx shadcn@latest add <nom>` dans `apps/web` (alias FSD
+déjà réglés dans `components.json`), puis l'adapter aux tokens comme ceux ci-dessus. Icônes :
+`lucide-react`.
+
+## Layout and page templates
+- Layout : `@/shared/ui/app-shell` (`AppShell`) — zone principale qui défile, barre d'onglets fixée
+  en bas (pouce), colonne de 480px max ; les onglets (`{ to, label, icon }`) sont passés par
+  `app/router.tsx` à mesure que leurs routes existent. Les écrans hors connexion (connexion,
+  inscription, pages légales) n'utilisent pas `AppShell`.
+- Templates (`@/shared/ui/page`) : liste → `ListTemplate` · détail → `DetailTemplate` ·
+  formulaire → `FormTemplate`.
+A story's screen starts from one of these; a screen that fits none is a design system gap.
+
+## Themes and form factors
+- Clair et sombre, choisis par le réglage du téléphone (`prefers-color-scheme`) ; aucune bascule
+  dans l'app. Variante Tailwind `dark:` = cette media query.
+- Mobile d'abord : vérifié en 412px (profil Pixel 7 de `UI check`). Au-delà, la colonne reste
+  centrée à 480px max.
+
+## UI patterns
+- Formulaires : `FormTemplate` + `Field` ; un champ par ligne, pleine largeur ; l'erreur remplace
+  l'aide sous le champ, en `text-destructive` ; bouton de validation pleine largeur, désactivé
+  pendant l'envoi avec un libellé « …ion… » (« Création… »).
+- États (vide / chargement / erreur / rempli) : ceux de `PageList` — vide = carte centrée (titre,
+  une phrase, une action) ; chargement = 3 squelettes ; erreur = `Alert` destructive + « Réessayer »
+  en secondaire ; rempli = liste de cartes espacées de 12px.
+- Feedback : immédiat et en place — la carte passe en `success-soft` et le bouton en `success` ✓ ;
+  « annuler » en lien sous le nom le jour même. Encouragement dans un bandeau `secondary`, ton
+  complice et tutoiement. Pas de toast installé : un besoin de toast est un manque à signaler.
+
+## Do / Don't
+- ✅ Tutoyer, phrases courtes et encourageantes (« Encore deux et ta journée est complète »).
+- ✅ Une seule action principale (relief `primary`) par écran ou par carte.
+- ✅ Texte foncé sur `primary` et `success` : les paires mesurées le supposent.
+- ✅ Cibles tactiles de 48px minimum.
+- ❌ Texte blanc sur pêche ou menthe (2,3:1).
+- ❌ Couleur ou rayon écrit en dur : toujours un token (`bg-tile-3`, pas `bg-[#d9f1fb]`).
+- ❌ Emoji ou icône par habit : une habit n'a qu'un nom, la pastille montre son initiale.
+- ❌ Relief sur les boutons destructifs.
+
+## Contrastes (mesurés une fois, ici)
+Mesurés sur le rendu réel (SPA + feuille de styles, Chromium, 412px), clair et sombre, sur
+chaque paire texte/surface des composants et gabarits, puis par calcul sur les paires de tokens
+absentes de l'aperçu (tuiles 2 à 4, `success-foreground`, liens sur `secondary`/`muted`). Seuil
+4,5:1, 3:1 pour le grand texte. Paire la plus juste : `link` sur `muted` en clair, 4,63:1.
+Correction faite : `link` clair `#c2492a` → `#b03f24` (4,02:1 sur `secondary`).

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — blocs (Bonbon)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { padding: 32px; }
+  .top { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  h2.title { margin: 32px 0 4px; }
+  .map { margin: 0 0 14px; font-weight: 700; }
+  .states { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .state { padding: 16px; border-radius: var(--radius-lg); border: 2px dashed var(--border); }
+  .state > h3 { margin: 0 0 12px; font-size: var(--text-small); text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); }
+  /* Habit du jour */
+  .habits { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .habit { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; }
+  .habit.done { background: var(--success-soft); border-color: transparent; }
+  .tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; font: 800 20px var(--font-display); }
+  .name { flex: 1; font: 800 var(--text-body) var(--font-body); }
+  .name small { display: block; font-size: var(--text-small); font-weight: 700; color: var(--muted-foreground); margin-top: 2px; }
+  .name a { color: var(--link); }
+  .ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--success) 0 var(--p), var(--muted) var(--p) 100%); flex: none; }
+  .ring b { width: 48px; height: 48px; border-radius: 50%; background: var(--background); display: grid; place-items: center; font: 800 17px var(--font-display); }
+  .empty { text-align: center; padding: 24px 16px; }
+  .empty .title { margin-bottom: 6px; }
+  .empty p { margin: 0 0 16px; }
+  .days { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .days li { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-weight: 700; }
+  .pill { padding: 4px 10px; border-radius: var(--radius-full); background: var(--success-soft); color: var(--foreground); font-size: var(--text-small); }
+  .dialog { padding: 20px; box-shadow: 0 16px 40px rgb(0 0 0 / .18); }
+  .dialog p { margin: 8px 0 18px; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; animation: r .8s linear infinite; }
+  @keyframes r { to { transform: rotate(1turn); } }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1 class="display">Blocs</h1>
+  <button class="btn secondary" id="theme">Passer en sombre</button>
+</div>
+<p class="muted">Chaque bloc dans ses états : vide, chargement, erreur, rempli. Chaque bloc correspond à des composants shadcn/ui.</p>
+
+<h2 class="title">Habits du jour</h2>
+<p class="map">Card · Button (relief) · Progress (anneau) · Skeleton · Alert</p>
+<div class="states">
+  <div class="state"><h3>Vide</h3>
+    <div class="card empty"><p class="title">Aucune habit pour l'instant</p><p class="muted">Commence par une seule, la plus facile.</p><a class="btn" href="#">Créer ma première habit</a></div>
+  </div>
+  <div class="state"><h3>Chargement</h3>
+    <ul class="habits" aria-busy="true">
+      <li class="skeleton" style="height:74px"></li><li class="skeleton" style="height:74px"></li><li class="skeleton" style="height:74px"></li>
+    </ul>
+  </div>
+  <div class="state"><h3>Erreur</h3>
+    <div class="alert" role="alert">Impossible de charger tes habits du jour.</div>
+    <p></p><button class="btn secondary block">Réessayer</button>
+  </div>
+  <div class="state"><h3>Rempli</h3>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><div class="ring" style="--p:50%"><b>2/4</b></div><div class="cheer" style="flex:1">Encore deux et ta journée est complète.</div></div>
+    <ul class="habits">
+      <li class="card habit done"><span class="tile" style="background:var(--tile-1)">L</span><span class="name">Lire 20 minutes<small>Faite · <a href="#">annuler</a></small></span><button class="btn success" aria-label="Faite, annuler">✓</button></li>
+      <li class="card habit"><span class="tile" style="background:var(--tile-3)">B</span><span class="name">Boire 1,5 L d'eau<small>À faire</small></span><button class="btn">Fait</button></li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="title">Formulaire d'habit</h2>
+<p class="map">Label · Input · Button · message d'erreur sous le champ</p>
+<div class="states">
+  <div class="state"><h3>Vide</h3>
+    <label class="label" for="f1">Nom de l'habit</label><input class="input" id="f1" placeholder="Ex. Lire 20 minutes">
+    <p class="hint">Une habit quotidienne, formulée comme une action.</p><button class="btn block" disabled>Créer</button>
+  </div>
+  <div class="state"><h3>Chargement</h3>
+    <label class="label" for="f2">Nom de l'habit</label><input class="input" id="f2" value="Méditer 5 minutes" disabled>
+    <p class="hint">&nbsp;</p><button class="btn block" disabled><span class="spin"></span>Création…</button>
+  </div>
+  <div class="state"><h3>Erreur</h3>
+    <label class="label" for="f3">Nom de l'habit</label><input class="input" id="f3" value="" aria-invalid="true">
+    <p class="error-text">Donne un nom à ton habit.</p><button class="btn block">Créer</button>
+  </div>
+  <div class="state"><h3>Rempli</h3>
+    <label class="label" for="f4">Nom de l'habit</label><input class="input" id="f4" value="Méditer 5 minutes">
+    <p class="hint">Une habit quotidienne, formulée comme une action.</p><button class="btn block">Créer</button>
+  </div>
+</div>
+
+<h2 class="title">Historique d'une habit</h2>
+<p class="map">Card · Badge · Skeleton · Alert</p>
+<div class="states">
+  <div class="state"><h3>Vide</h3><div class="card empty"><p class="title">Pas encore de jour validé</p><p class="muted">Valide-la aujourd'hui pour commencer ton historique.</p></div></div>
+  <div class="state"><h3>Chargement</h3><ul class="days"><li class="skeleton" style="height:46px"></li><li class="skeleton" style="height:46px"></li><li class="skeleton" style="height:46px"></li></ul></div>
+  <div class="state"><h3>Erreur</h3><div class="alert" role="alert">Impossible de charger l'historique.</div><p></p><button class="btn secondary block">Réessayer</button></div>
+  <div class="state"><h3>Rempli</h3><ul class="days">
+    <li class="card">Samedi 6 décembre<span class="pill">Faite</span></li>
+    <li class="card">Vendredi 5 décembre<span class="pill">Faite</span></li>
+    <li class="card">Mercredi 3 décembre<span class="pill">Faite</span></li>
+  </ul></div>
+</div>
+
+<h2 class="title">Confirmation</h2>
+<p class="map">Dialog · Button (secondary, destructive)</p>
+<div class="states">
+  <div class="state"><h3>Rempli</h3>
+    <div class="card dialog" role="dialog" aria-labelledby="d1"><p class="title" id="d1">Archiver « Ranger mon bureau » ?</p><p class="muted">Elle quitte ta liste du jour. Son historique reste consultable.</p>
+    <div class="actions"><button class="btn secondary">Garder</button><button class="btn destructive">Archiver</button></div></div>
+  </div>
+</div>
+
+<script>
+  const b = document.getElementById("theme"), h = document.documentElement;
+  const set = t => { h.dataset.theme = t; b.textContent = t === "dark" ? "Passer en clair" : "Passer en sombre"; };
+  set(new URLSearchParams(location.search).get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  b.onclick = () => set(h.dataset.theme === "dark" ? "light" : "dark");
+</script>
+</body>
+</html>

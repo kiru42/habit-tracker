@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — tokens (Bonbon)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { padding: 32px; background: #e9ddd5; color: #3a2b2b; }
+  .themes { display: flex; gap: 24px; flex-wrap: wrap; }
+  .theme { flex: 1 1 420px; padding: 24px; border-radius: 24px; background: var(--background); color: var(--foreground); }
+  h2 { margin: 28px 0 12px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .sw { border-radius: var(--radius-md); overflow: hidden; border: 2px solid var(--border); background: var(--card); }
+  .sw i { display: block; height: 52px; }
+  .sw span { display: block; padding: 6px 8px; font-size: 12px; font-weight: 700; }
+  .sw small { display: block; font-weight: 500; color: var(--muted-foreground); }
+  .type > * { margin: 0 0 10px; }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .space i { display: block; background: var(--primary); height: 16px; border-radius: 4px; }
+  .radius i { display: block; width: 64px; height: 64px; background: var(--secondary); border: 2px solid var(--primary); }
+  .cap { font-size: 12px; font-weight: 700; color: var(--muted-foreground); margin-top: 4px; }
+</style>
+</head>
+<body>
+<h1 class="display">Design system — Bonbon</h1>
+<p>Tokens visibles, thème clair et thème sombre. Noms alignés sur shadcn/ui.</p>
+
+<div class="themes">
+  <section class="theme" data-theme="light" aria-label="Thème clair"><h2 class="title">Clair</h2><div class="swatches"></div></section>
+  <section class="theme" data-theme="dark" aria-label="Thème sombre"><h2 class="title">Sombre</h2><div class="swatches"></div></section>
+</div>
+
+<div class="themes" style="margin-top:24px">
+  <section class="theme" data-theme="light">
+    <h2 class="title">Typographie</h2>
+    <div class="type">
+      <p class="display">Aujourd'hui</p>
+      <p class="cap">Display — Baloo 2 800, 32px</p>
+      <p class="title">Mes habits</p>
+      <p class="cap">Titre — Baloo 2 800, 22px</p>
+      <p style="font:800 var(--text-body) var(--font-body)">Réviser 30 min sans téléphone</p>
+      <p class="cap">Corps fort — Nunito 800, 17px</p>
+      <p style="font:500 var(--text-base) var(--font-body)">Valide une habit dès qu'elle est faite, tu peux annuler le jour même.</p>
+      <p class="cap">Texte — Nunito 500, 16px</p>
+      <p class="hint" style="margin:0">Faite aujourd'hui</p>
+      <p class="cap">Petit — Nunito 700, 13px</p>
+    </div>
+  </section>
+  <section class="theme" data-theme="light">
+    <h2 class="title">Espacement</h2>
+    <div class="row space">
+      <div><i style="width:4px"></i><div class="cap">1 · 4</div></div>
+      <div><i style="width:8px"></i><div class="cap">2 · 8</div></div>
+      <div><i style="width:12px"></i><div class="cap">3 · 12</div></div>
+      <div><i style="width:16px"></i><div class="cap">4 · 16</div></div>
+      <div><i style="width:20px"></i><div class="cap">5 · 20</div></div>
+      <div><i style="width:24px"></i><div class="cap">6 · 24</div></div>
+      <div><i style="width:32px"></i><div class="cap">8 · 32</div></div>
+    </div>
+    <h2 class="title">Rayons</h2>
+    <div class="row radius">
+      <div><i style="border-radius:var(--radius-sm)"></i><div class="cap">sm · 10</div></div>
+      <div><i style="border-radius:var(--radius-md)"></i><div class="cap">md · 16</div></div>
+      <div><i style="border-radius:var(--radius-lg)"></i><div class="cap">lg · 22</div></div>
+      <div><i style="border-radius:var(--radius-full)"></i><div class="cap">full</div></div>
+    </div>
+    <h2 class="title">Relief</h2>
+    <div class="row"><button class="btn">Fait</button><button class="btn success">✓</button><span class="cap">Ombre pleine de 4px, le bouton s'enfonce à l'appui</span></div>
+  </section>
+</div>
+
+<script>
+  const tokens = ["background","foreground","card","primary","primary-foreground","primary-edge","link","secondary",
+    "muted","muted-foreground","border","input","success","success-foreground","success-edge","success-soft",
+    "destructive","destructive-soft","tile-1","tile-2","tile-3","tile-4"];
+  for (const t of document.querySelectorAll(".theme .swatches")) {
+    const cs = getComputedStyle(t);
+    t.innerHTML = tokens.map(n => `<div class="sw"><i style="background:var(--${n})"></i><span>--${n}<small>${cs.getPropertyValue("--" + n).trim()}</small></span></div>`).join("");
+  }
+</script>
+</body>
+</html>
