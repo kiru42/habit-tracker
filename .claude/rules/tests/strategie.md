@@ -78,3 +78,11 @@ n'est pas `localhost` ou `127.0.0.1`, avant toute connexion
 | Environnement invalide → refus de démarrer | le schéma Zod de `loadEnv()` fait échouer `pnpm dev` et le déploiement au premier lancement |
 | Réception réelle d'une notification push | dépend de l'OS et du navigateur : test humain ; l'envoi est couvert côté API dans la story s18 |
 | Redirections vers la page de paiement et l'espace client du prestataire (s14 AC1, s16 AC1) | écrans hébergés par un tiers : test humain en mode test |
+
+## Contrôles par neutralisation
+Une règle protégée est neutralisée dans le code, son fichier de test relancé seul : zéro rouge
+signifie que le test nomme la règle sans l'exercer.
+
+| Date | Règle | Neutralisation | Fichier lancé | Rouges avant correction | Rouges après correction |
+|---|---|---|---|---|---|
+| 2026-12-06 | Bootstrap : l'API joint la base | ligne `await this.health.pingDatabase();` supprimée dans `health.controller.ts` | `apps/api/src/modules/health/health.int.spec.ts` | 0 (seul cas : base joignable) | 1 sur 2 (`× ne répond pas 200 quand la base ne répond pas`), code restauré, `git diff --exit-code` 0 |
