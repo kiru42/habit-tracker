@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A — Carnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Direction A — « Carnet » : papier crème, terre cuite, serif chaleureuse.
+     Sobriété à la Linear, encouragement par le ton plutôt que par la couleur. */
+  .light {
+    --bg: #f7f1e8; --surface: #fffaf3; --line: #e6dccd;
+    --text: #2b2420; --muted: #7a6c60; --accent: #b4532a; --accent-soft: #f3dccd;
+    --done: #5d7a4f; --done-soft: #e3ead9;
+  }
+  .dark {
+    --bg: #1d1916; --surface: #27211d; --line: #3a312b;
+    --text: #f1e8dc; --muted: #a99a8b; --accent: #e08a5f; --accent-soft: #3d2a20;
+    --done: #a3c08e; --done-soft: #2b3325;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #cfc6ba; font-family: Figtree, sans-serif; }
+  h1.label { font: 600 18px Figtree, sans-serif; margin: 0 0 4px; color: #2b2420; }
+  p.label { margin: 0 0 24px; color: #4a3f37; font-size: 14px; }
+  .stage { display: flex; gap: 32px; flex-wrap: wrap; }
+  .phone {
+    width: 412px; min-height: 860px; background: var(--bg); color: var(--text);
+    border-radius: 28px; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgb(0 0 0 / .18);
+  }
+  header { padding: 40px 24px 16px; }
+  .date { color: var(--muted); font-size: 14px; letter-spacing: .02em; text-transform: capitalize; }
+  h2 { font: 600 34px/1.1 Fraunces, serif; margin: 6px 0 18px; letter-spacing: -.01em; }
+  .progress { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); }
+  .bar { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; width: 50%; height: 100%; background: var(--accent); border-radius: 99px; }
+  .note { margin: 18px 24px 8px; font: italic 400 16px/1.4 Fraunces, serif; color: var(--muted); }
+  ul { list-style: none; margin: 8px 16px; padding: 0; display: grid; gap: 10px; }
+  li {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .check {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line);
+    display: grid; place-items: center; flex: none; background: transparent;
+  }
+  li.done .check { background: var(--done); border-color: var(--done); color: var(--surface); }
+  .name { flex: 1; font-size: 17px; font-weight: 500; }
+  li.done .name { color: var(--muted); }
+  .sub { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .undo { font-size: 13px; color: var(--accent); font-weight: 600; background: none; border: 0; }
+  .hist { color: var(--muted); font-size: 20px; }
+  nav {
+    margin-top: auto; display: flex; justify-content: space-around; padding: 12px 8px 22px;
+    border-top: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted);
+  }
+  nav span { display: grid; justify-items: center; gap: 4px; }
+  nav span::before { content: ""; width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; }
+  nav .on { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1 class="label">Direction A — Carnet</h1>
+<p class="label">Papier crème, terre cuite, titres en serif. Calme comme un carnet, avec un ton qui encourage sans en faire trop.</p>
+<div class="stage">
+  <section class="phone light" aria-label="Thème clair">
+    <header>
+      <div class="date">samedi 6 décembre</div>
+      <h2>Aujourd'hui</h2>
+      <div class="progress"><div class="bar"><i></i></div>2 sur 4</div>
+    </header>
+    <p class="note">Plus que deux, tu y es presque.</p>
+    <ul>
+      <li class="done"><span class="check">✓</span><span class="name">Lire 20 minutes<span class="sub">Faite aujourd'hui</span></span><button class="undo">Annuler</button></li>
+      <li class="done"><span class="check">✓</span><span class="name">Réviser 30 min sans téléphone<span class="sub">Faite aujourd'hui</span></span><button class="undo">Annuler</button></li>
+      <li><span class="check"></span><span class="name">Boire 1,5 L d'eau<span class="sub">À faire</span></span><span class="hist">›</span></li>
+      <li><span class="check"></span><span class="name">Ranger mon bureau<span class="sub">À faire</span></span><span class="hist">›</span></li>
+    </ul>
+    <nav><span class="on">Aujourd'hui</span><span>Habits</span><span>Groupe</span><span>Profil</span></nav>
+  </section>
+  <section class="phone dark" aria-label="Thème sombre">
+    <header>
+      <div class="date">samedi 6 décembre</div>
+      <h2>Aujourd'hui</h2>
+      <div class="progress"><div class="bar"><i></i></div>2 sur 4</div>
+    </header>
+    <p class="note">Plus que deux, tu y es presque.</p>
+    <ul>
+      <li class="done"><span class="check">✓</span><span class="name">Lire 20 minutes<span class="sub">Faite aujourd'hui</span></span><button class="undo">Annuler</button></li>
+      <li class="done"><span class="check">✓</span><span class="name">Réviser 30 min sans téléphone<span class="sub">Faite aujourd'hui</span></span><button class="undo">Annuler</button></li>
+      <li><span class="check"></span><span class="name">Boire 1,5 L d'eau<span class="sub">À faire</span></span><span class="hist">›</span></li>
+      <li><span class="check"></span><span class="name">Ranger mon bureau<span class="sub">À faire</span></span><span class="hist">›</span></li>
+    </ul>
+    <nav><span class="on">Aujourd'hui</span><span>Habits</span><span>Groupe</span><span>Profil</span></nav>
+  </section>
+</div>
+</body>
+</html>

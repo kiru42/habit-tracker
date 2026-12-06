@@ -1,0 +1,111 @@
+/* Direction B — Bonbon. Tokens des vitrines (référence, pas la source :
+   la source est docs/design-system.md, implémentée dans apps/web/src/app/styles/).
+   Noms alignés sur ceux de shadcn/ui. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap");
+
+:root, [data-theme="light"] {
+  --background: #fff6ef;
+  --foreground: #3a2b2b;
+  --card: #ffffff;
+  --card-foreground: #3a2b2b;
+  --primary: #ff8a65;
+  --primary-foreground: #4a1d0e;
+  --primary-edge: #e5683f;
+  --link: #b03f24;
+  --secondary: #ffe3d6;
+  --secondary-foreground: #3a2b2b;
+  --muted: #f1e2d6;
+  --muted-foreground: #7a5f59;
+  --border: #f1e2d6;
+  --input: #ead7c8;
+  --ring: #ff8a65;
+  --success: #4cc38a;
+  --success-foreground: #0f3b25;
+  --success-edge: #2f9f69;
+  --success-soft: #dcf5e8;
+  --destructive: #b91c1c;
+  --destructive-soft: #fde2df;
+  --tile-1: #ffe3d6;
+  --tile-2: #e6e1ff;
+  --tile-3: #d9f1fb;
+  --tile-4: #fff0c2;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: #221a1c;
+  --foreground: #fbeee8;
+  --card: #2e2427;
+  --card-foreground: #fbeee8;
+  --primary: #ff9a7a;
+  --primary-foreground: #2a0f06;
+  --primary-edge: #c9603f;
+  --link: #ff9a7a;
+  --secondary: #4a2c25;
+  --secondary-foreground: #fbeee8;
+  --muted: #40333a;
+  --muted-foreground: #c0a8a2;
+  --border: #40333a;
+  --input: #54444b;
+  --ring: #ff9a7a;
+  --success: #5cd69b;
+  --success-foreground: #0a2a1a;
+  --success-edge: #2f9f69;
+  --success-soft: #1f3b2f;
+  --destructive: #ff8a80;
+  --destructive-soft: #3d1f1f;
+  --tile-1: #4a2c25;
+  --tile-2: #352f52;
+  --tile-3: #213e4a;
+  --tile-4: #4a3f1d;
+  color-scheme: dark;
+}
+
+:root {
+  --font-display: "Baloo 2", sans-serif;
+  --font-body: Nunito, sans-serif;
+  --text-display: 2rem;    /* 32px, Baloo 2 800 — titre d'écran */
+  --text-title: 1.375rem;  /* 22px, Baloo 2 800 — titre de section */
+  --text-body: 1.0625rem;  /* 17px, Nunito 800 — nom d'habit, libellés forts */
+  --text-base: 1rem;       /* 16px, Nunito 500 — texte courant, champs */
+  --text-small: 0.8125rem; /* 13px, Nunito 700 — méta, aides */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px; --radius-full: 999px;
+  --press: 4px; /* hauteur du relief des boutons */
+}
+
+/* Briques communes des vitrines */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-body); background: var(--background); color: var(--foreground); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--radius-md);
+  font: 800 var(--text-base) var(--font-body); cursor: pointer;
+  background: var(--primary); color: var(--primary-foreground); box-shadow: 0 var(--press) 0 var(--primary-edge);
+  text-decoration: none;
+}
+.btn:active { transform: translateY(var(--press)); box-shadow: none; }
+.btn:focus-visible, .input:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.btn.success { background: var(--success); color: var(--success-foreground); box-shadow: 0 var(--press) 0 var(--success-edge); }
+.btn.secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: 0 var(--press) 0 var(--input); }
+.btn.ghost { background: transparent; color: var(--link); box-shadow: none; }
+.btn.destructive { background: var(--destructive); color: var(--background); box-shadow: none; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.btn.block { width: 100%; }
+.card { background: var(--card); color: var(--card-foreground); border: 2px solid var(--border); border-radius: var(--radius-lg); }
+.input {
+  width: 100%; min-height: 48px; padding: 0 14px; border-radius: var(--radius-md);
+  border: 2px solid var(--input); background: var(--card); color: var(--foreground); font: 500 var(--text-base) var(--font-body);
+}
+.input[aria-invalid="true"] { border-color: var(--destructive); }
+.label { display: block; font-weight: 800; margin-bottom: 6px; }
+.hint { font-size: var(--text-small); font-weight: 700; color: var(--muted-foreground); margin-top: 6px; }
+.error-text { font-size: var(--text-small); font-weight: 700; color: var(--destructive); margin-top: 6px; }
+.alert { padding: 12px 16px; border-radius: var(--radius-md); background: var(--destructive-soft); color: var(--foreground); font-weight: 700; }
+.cheer { padding: 12px 16px; border-radius: var(--radius-md); background: var(--secondary); font-weight: 700; }
+.skeleton { background: var(--muted); border-radius: var(--radius-md); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.display { font: 800 var(--text-display)/1.05 var(--font-display); margin: 0; }
+.title { font: 800 var(--text-title)/1.1 var(--font-display); margin: 0; }
+.muted { color: var(--muted-foreground); }

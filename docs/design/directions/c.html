@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C — Jardin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Direction C — « Jardin » : vert sauge et sable, formes organiques, habits en tuiles
+     qui « poussent » une fois faites. Doux, vivant, une grille plutôt qu'une liste. */
+  .light {
+    --bg: #eef0e6; --surface: #fbfbf6; --line: #d9dccb;
+    --text: #23291f; --muted: #66705c; --accent: #4f7a4a; --accent-soft: #d5e3c9;
+    --sun: #e9b949; --sun-soft: #f7e8c0;
+  }
+  .dark {
+    --bg: #161a15; --surface: #20261e; --line: #323a2e;
+    --text: #e8eddf; --muted: #a2ad96; --accent: #9cc98f; --accent-soft: #2c3a28;
+    --sun: #f0c766; --sun-soft: #3d3420;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #c9cdbd; font-family: "Atkinson Hyperlegible", sans-serif; }
+  h1.label { font: 700 18px "Bricolage Grotesque", sans-serif; margin: 0 0 4px; color: #23291f; }
+  p.label { margin: 0 0 24px; color: #3d4536; font-size: 14px; }
+  .stage { display: flex; gap: 32px; flex-wrap: wrap; }
+  .phone {
+    width: 412px; min-height: 860px; background: var(--bg); color: var(--text);
+    border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 20px 50px rgb(0 0 0 / .18);
+  }
+  .phone::before {
+    content: ""; position: absolute; width: 260px; height: 220px; right: -70px; top: -60px;
+    background: var(--sun-soft); border-radius: 58% 42% 63% 37% / 45% 55% 45% 55%;
+  }
+  header { position: relative; padding: 40px 24px 8px; }
+  .date { color: var(--muted); font-size: 15px; }
+  h2 { font: 700 40px/1 "Bricolage Grotesque", sans-serif; margin: 6px 0 14px; letter-spacing: -.02em; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 14px;
+  }
+  .pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--sun); }
+  .grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 16px; }
+  .tile {
+    min-height: 168px; border-radius: 26px 26px 26px 8px; padding: 16px; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .tile:nth-child(even) { border-radius: 26px 26px 8px 26px; }
+  .sprout {
+    width: 44px; height: 44px; border-radius: 50% 50% 50% 8px; border: 2px dashed var(--line);
+    display: grid; place-items: center; color: var(--muted); font-size: 18px;
+  }
+  .name { margin-top: auto; font: 500 18px/1.2 "Bricolage Grotesque", sans-serif; }
+  .meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .tile.done { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .tile.done .sprout { border: 0; background: var(--surface); color: var(--accent); }
+  .tile.done .meta { color: var(--surface); opacity: .85; }
+  .meta u { text-underline-offset: 2px; }
+  nav {
+    position: relative; margin: auto 16px 18px; display: flex; justify-content: space-around; padding: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px; font-size: 12px; color: var(--muted);
+  }
+  nav span { padding: 8px 12px; border-radius: 14px; }
+  nav .on { background: var(--accent-soft); color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+<h1 class="label">Direction C — Jardin</h1>
+<p class="label">Vert sauge et sable, formes organiques, habits en tuiles qui se remplissent une fois faites. Une grille plutôt qu'une liste, vivante sans être bruyante.</p>
+<div class="stage">
+  <section class="phone light" aria-label="Thème clair">
+    <header>
+      <div class="date">Samedi 6 décembre</div>
+      <h2>Aujourd'hui</h2>
+      <span class="pill"><i></i>2 habits sur 4 faites</span>
+    </header>
+    <div class="grid">
+      <div class="tile done"><span class="sprout">✓</span><span class="name">Lire 20 minutes</span><span class="meta">Faite <u>Annuler</u></span></div>
+      <div class="tile done"><span class="sprout">✓</span><span class="name">Réviser 30 min sans téléphone</span><span class="meta">Faite <u>Annuler</u></span></div>
+      <div class="tile"><span class="sprout">+</span><span class="name">Boire 1,5 L d'eau</span><span class="meta">À faire <span>Historique ›</span></span></div>
+      <div class="tile"><span class="sprout">+</span><span class="name">Ranger mon bureau</span><span class="meta">À faire <span>Historique ›</span></span></div>
+    </div>
+    <nav><span class="on">Aujourd'hui</span><span>Habits</span><span>Groupe</span><span>Profil</span></nav>
+  </section>
+  <section class="phone dark" aria-label="Thème sombre">
+    <header>
+      <div class="date">Samedi 6 décembre</div>
+      <h2>Aujourd'hui</h2>
+      <span class="pill"><i></i>2 habits sur 4 faites</span>
+    </header>
+    <div class="grid">
+      <div class="tile done"><span class="sprout">✓</span><span class="name">Lire 20 minutes</span><span class="meta">Faite <u>Annuler</u></span></div>
+      <div class="tile done"><span class="sprout">✓</span><span class="name">Réviser 30 min sans téléphone</span><span class="meta">Faite <u>Annuler</u></span></div>
+      <div class="tile"><span class="sprout">+</span><span class="name">Boire 1,5 L d'eau</span><span class="meta">À faire <span>Historique ›</span></span></div>
+      <div class="tile"><span class="sprout">+</span><span class="name">Ranger mon bureau</span><span class="meta">À faire <span>Historique ›</span></span></div>
+    </div>
+    <nav><span class="on">Aujourd'hui</span><span>Habits</span><span>Groupe</span><span>Profil</span></nav>
+  </section>
+</div>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 import { readWebEnv } from './web-env.ts';
@@ -15,7 +16,7 @@ export default defineConfig(({ command, mode }) => {
     proxy: { '/api': env.API_URL },
   };
   return {
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
     resolve: { tsconfigPaths: true },
     server,
     // Build de production servi sur le même port et le même proxy (E2E de la sandbox).
