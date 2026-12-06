@@ -181,8 +181,10 @@ officielle (`https://docs.nestjs.com/llms.txt`, context7) plutôt que de mémoir
   documentés dans `index.ts`. Un port (interface + injection) seulement avec deux adapters
   réels (production + test) : paiement, email, Web Push. Jamais pour PostgreSQL ni l'horloge
   (l'horloge et le fuseau se passent en paramètre).
-- Service + repository pour le CRUD ; value objects et agrégats seulement dans `habits`,
-  `scoring`, `groups`, `billing`. Pas de CQRS ni d'event sourcing.
+- Service + Drizzle direct pour le CRUD, sans repository abstrait ; les invariants du domaine
+  sont des fonctions pures (horloge, fuseau, état en paramètres), testées sans repository ni
+  mock. Value objects et agrégats seulement dans `habits`, `scoring`, `groups`, `billing`. Pas
+  de CQRS ni d'event sourcing.
 - Vocabulaire unique : module, interface, seam, adapter. « Service » = classe `@Injectable`.
 - Erreurs HTTP : exceptions Nest (`NotFoundException`, `ForbiddenException`…) levées par le
   module, jamais un code de statut construit à la main.
@@ -196,10 +198,12 @@ officielle (`https://docs.nestjs.com/llms.txt`, context7) plutôt que de mémoir
 - **Changement de contrat** (track `full`) = modifier ou retirer une route ou un champ
   existant. Ajouter une route ou un champ optionnel pour la story elle-même n'en est pas un.
 
-**Tests** — où ils vont : `*.spec.ts` à côté du code API (vraie base de la sandbox, à
-l'interface du module) ; `*.test.tsx` à côté des composants web ; parcours dans
-`apps/web/e2e/*.spec.ts`. Avant `pnpm test` : `pnpm db:up`. Un test d'acceptation se nomme
-`AC<n> — …`.
+**Tests** — où ils vont, le suffixe dit le niveau : `*.unit.spec.ts` à côté du domaine API
+(fonctions pures, sans base, sans repository ni mock) ; `*.int.spec.ts` à côté du code API
+seulement quand SQL l'exige (route HTTP, vraie base de la sandbox) ; matrice des rôles dans
+`auth/access-policy.spec.ts` seul ; filet RLS dans `apps/api/src/db/*.spec.ts` ; `*.test.tsx`
+à côté des composants web ; parcours dans `apps/web/e2e/*.spec.ts`. Avant `pnpm test` :
+`pnpm db:up`. Un test d'acceptation se nomme `AC<n> — …`. Détail : `.claude/rules/tests/`.
 
 **Sandbox** — API sur `Sandbox port base` + numéro de story (`s04` → `3004`, variable
 `PORT`) ; SPA sur ce port + 1000 (`4004`, `WEB_PORT`), `API_URL` pointant sur le port de l'API.
@@ -225,3 +229,8 @@ touche `Sandbox schema`. PostgreSQL local : `pnpm db:up` (Docker, port 5433).
 | web-config | `**/apps/web/vite.config.ts`, `**/apps/web/playwright.config.ts`, `**/apps/web/.env.example` | .claude/rules/web-config.md | SPA sans variable d'environnement, outillage validé par `web-env.ts`, `.env.example` à jour |
 | web-e2e | `**/apps/web/e2e/**` | .claude/rules/web-e2e.md | un spec par parcours, fixtures par l'API, sélecteurs accessibles, attente web-first, `retries` à 0 |
 | tests-strategie | `**/*.spec.ts`, `**/*.test.tsx`, `**/apps/web/e2e/**` | .claude/rules/tests/strategie.md | niveaux, définition de fini, une règle = un niveau = un fichier, matrice des rôles dans auth/access-policy.spec.ts |
+| tests-api-domain | `**/apps/api/src/modules/**/*.unit.spec.ts` | .claude/rules/tests/api-domain.md | invariants purs du domaine, sans Nest, base, repository ni mock |
+| tests-api-integration | `**/apps/api/src/modules/**/*.int.spec.ts` | .claude/rules/tests/api-integration.md | route HTTP sur `setupApp()` et vraie base, seulement quand SQL l'exige, pas la matrice des rôles |
+| tests-access-policy | `**/apps/api/src/modules/auth/access-policy.spec.ts` | .claude/rules/tests/access-policy.md | seul lieu de la matrice des rôles × actions, contrôle sur l'instance |
+| tests-db-rls | `**/apps/api/src/db/**/*.spec.ts` | .claude/rules/tests/db-rls.md | filet RLS en `ht_app` sans l'API, zéro ligne sans contexte, pas la matrice des rôles |
+| tests-web-component | `**/apps/web/src/**/*.test.tsx` | .claude/rules/tests/web-component.md | composant de l'app à logique propre sur un parcours clé, `createMemoryRouter` + loader fourni |

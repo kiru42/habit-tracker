@@ -7,15 +7,18 @@ paths:
 # Stratégie de tests — habit-tracker
 
 Une règle, un niveau, un fichier. Une règle qui figure ici n'est testée nulle part ailleurs.
+Le suffixe du fichier dit son niveau, et chaque niveau a sa rule dans ce dossier (table « Niveaux »).
 Quoi tester et combien, au sein d'une story : skill `testing-doctrine` (`Test budget` : 25).
 
 ## Niveaux
 | Niveau | Où | Outil | Base |
 |---|---|---|---|
-| Unitaire | `apps/api/src/modules/<m>/*.spec.ts`, fonctions pures exportées par `index.ts` (habits, scoring, groups, billing) | Vitest | aucune |
-| Intégration API | `apps/api/src/modules/<m>/*.spec.ts`, route HTTP via supertest sur `setupApp()` | Vitest | vraie base sandbox (`pnpm db:up`) |
-| Composant web | `apps/web/src/**/*.test.tsx`, `createMemoryRouter` + loader fourni | Vitest + Testing Library + jsdom | aucune |
-| E2E | `apps/web/e2e/<parcours>.spec.ts`, au plus un par story, effet vu de l'extérieur | Playwright, Chromium Pixel 7 | API + base réelles |
+| Unitaire (domaine) | `apps/api/src/modules/<m>/*.unit.spec.ts`, fonctions pures exportées par `index.ts`, sans repository ni mock — rule `api-domain.md` | Vitest | aucune |
+| Intégration API | `apps/api/src/modules/<m>/*.int.spec.ts`, route HTTP via supertest sur `setupApp()`, seulement quand SQL l'exige — rule `api-integration.md` | Vitest | vraie base sandbox (`pnpm db:up`) |
+| Matrice des rôles | `apps/api/src/modules/auth/access-policy.spec.ts`, seul fichier — rule `access-policy.md` | Vitest | vraie base sandbox |
+| Filet RLS | `apps/api/src/db/*.spec.ts`, rôle `ht_app` sans l'API — rule `db-rls.md` | Vitest | vraie base sandbox |
+| Composant web | `apps/web/src/**/*.test.tsx`, `createMemoryRouter` + loader fourni — rule `web-component.md` | Vitest + Testing Library + jsdom | aucune |
+| E2E | `apps/web/e2e/<parcours>.spec.ts`, au plus un par story, effet vu de l'extérieur — rule `../web-e2e.md` | Playwright, Chromium Pixel 7 | API + base réelles |
 
 ## Définition de fini
 | Contrôle | Commande | Quand |
@@ -35,21 +38,23 @@ Quoi tester et combien, au sein d'une story : skill `testing-doctrine` (`Test bu
 ## Règles à protéger
 | Couche | Règle | Risque si elle saute | Niveau | Fichier |
 |---|---|---|---|---|
-| Domaine (scoring) | Série : +1 par jour local validé, retombe à 0 après un jour local manqué (s07 AC2-3) | séries fausses, la gamification ment, l'hypothèse est mal mesurée | unitaire | `apps/api/src/modules/scoring/streak.spec.ts` (à écrire) |
-| Domaine (scoring) | Taux hebdo : semaine lundi–dimanche du jour local ; UTC-5 dimanche 22 h compte dans la semaine qui finit (s10 AC1, AC3) | classement faux pour un membre hors UTC | unitaire | `apps/api/src/modules/scoring/weekly-rate.spec.ts` (à écrire) |
-| Domaine (habits) | Gel au downgrade : les 3 plus anciennes restent actives, les gelées sortent des validations attendues (s17 AC1-2) | habits perdues ou taux faussé après un échec de paiement | unitaire | `apps/api/src/modules/habits/freeze.spec.ts` (à écrire) |
-| API habits | Une validation par habit et par jour local ; jour passé ni créé ni annulé (s06 AC2, AC4) | double points, triche rétroactive | intégration | `apps/api/src/modules/habits/check.spec.ts` (à écrire) |
-| API habits | 3 habits actives max en gratuit, refusé côté serveur (s13 AC1-2) | le premium n'a plus de raison d'être | intégration | `apps/api/src/modules/habits/limit.spec.ts` (à écrire) |
-| API groups | 10 membres max, y compris deux arrivées simultanées dans un groupe de 9 (s08 AC5) | groupe à 11, limite du PRD violée | intégration | `apps/api/src/modules/groups/join.spec.ts` (à écrire) |
-| API groups | Admin qui part → rôle au membre le plus ancien ; dernier parti → groupe supprimé, lien mort (s09 AC3-4) | groupe sans admin ou groupe fantôme joignable | intégration | `apps/api/src/modules/groups/leave.spec.ts` (à écrire) |
-| API auth | Inscription refusée sans CGU ; mot de passe jamais stocké en clair (s02 AC2) | non-conformité RGPD et CGU | intégration | `apps/api/src/modules/auth/signup.spec.ts` (à écrire) |
-| API auth | Lien de réinitialisation à usage unique et expirant (s03 AC3-4) | prise de contrôle d'un compte | intégration | `apps/api/src/modules/auth/password-reset.spec.ts` (à écrire) |
-| API accounts | Suppression de compte : toutes les données effacées, départ du groupe appliqué (s12 AC1-3) | données d'étudiant conservées, violation RGPD | intégration | `apps/api/src/modules/accounts/delete.spec.ts` (à écrire) |
-| API billing | Webhook à signature invalide rejeté sans effet (s14 AC3) | premium offert à n'importe qui | intégration | `apps/api/src/modules/billing/webhook-signature.spec.ts` (à écrire) |
-| API billing | Webhook idempotent et tolérant au désordre : dernier état réel du prestataire (s15 AC3-4) | statut faux, premium perdu ou gardé sans payer | intégration | `apps/api/src/modules/billing/webhook-sync.spec.ts` (à écrire) |
-| Autorisation | **Matrice des rôles** (visiteur, utilisateur, membre G, admin G, membre d'un autre groupe) × actions (habits d'autrui, classement/fil/membres de G, retirer un membre) | fuite de données entre utilisateurs ou entre groupes | intégration | `apps/api/src/modules/auth/access-policy.spec.ts` (à écrire) : **seul test de la matrice** ; les policies restent par module (ADR 007) |
-| Base (RLS) | Connecté en `ht_app` sans `app.user_id` : zéro ligne ; avec un contexte : ses seules lignes (ADR 007). Invariant générique, pas la matrice des rôles | un `WHERE` oublié expose les données d'un autre | intégration (base seule, sans API) | `apps/api/src/db/rls.spec.ts` (à écrire) |
-| Bootstrap | L'API démarre, joint la base et répond sous `/api` | API injoignable après déploiement | intégration | `apps/api/src/modules/health/health.spec.ts` (existant) |
+| Domaine (scoring) | Série : +1 par jour local validé, retombe à 0 après un jour local manqué (s07 AC2-3) | séries fausses, la gamification ment, l'hypothèse est mal mesurée | unitaire | `apps/api/src/modules/scoring/streak.unit.spec.ts` (à écrire) |
+| Domaine (scoring) | Taux hebdo : semaine lundi–dimanche du jour local ; UTC-5 dimanche 22 h compte dans la semaine qui finit (s10 AC1, AC3) | classement faux pour un membre hors UTC | unitaire | `apps/api/src/modules/scoring/weekly-rate.unit.spec.ts` (à écrire) |
+| Domaine (habits) | Gel au downgrade : les 3 plus anciennes restent actives, les gelées sortent des validations attendues (s17 AC1-2) | habits perdues ou taux faussé après un échec de paiement | unitaire | `apps/api/src/modules/habits/freeze.unit.spec.ts` (à écrire) |
+| API habits | Une validation par habit et par jour local ; jour passé ni créé ni annulé (s06 AC2, AC4) | double points, triche rétroactive | intégration | `apps/api/src/modules/habits/check.int.spec.ts` (à écrire) |
+| Domaine (habits) | 3 habits actives max en gratuit : seuil refusé par le domaine (s13 AC1-2) | le premium n'a plus de raison d'être | unitaire | `apps/api/src/modules/habits/limit.unit.spec.ts` (à écrire) |
+| API habits | Seuil des 3 habits tenu sous concurrence : deux créations simultanées à 2 habits actives n'en laissent pas 4 (s13) | le gratuit dépasse la limite par une double requête | intégration | `apps/api/src/modules/habits/limit.int.spec.ts` (à écrire) |
+| API groups | 10 membres max, y compris deux arrivées simultanées dans un groupe de 9 (s08 AC5) | groupe à 11, limite du PRD violée | intégration | `apps/api/src/modules/groups/join.int.spec.ts` (à écrire) |
+| API groups | Admin qui part → rôle au membre le plus ancien ; dernier parti → groupe supprimé, lien mort (s09 AC3-4) | groupe sans admin ou groupe fantôme joignable | intégration | `apps/api/src/modules/groups/leave.int.spec.ts` (à écrire) |
+| Domaine (auth) | Inscription refusée sans CGU acceptées (s02 AC2) | non-conformité CGU | unitaire | `apps/api/src/modules/auth/signup.unit.spec.ts` (à écrire) |
+| API auth | Mot de passe jamais stocké en clair (s02 AC2) | non-conformité RGPD, fuite de mots de passe | intégration | `apps/api/src/modules/auth/signup.int.spec.ts` (à écrire) |
+| API auth | Lien de réinitialisation à usage unique et expirant (s03 AC3-4) | prise de contrôle d'un compte | intégration | `apps/api/src/modules/auth/password-reset.int.spec.ts` (à écrire) |
+| API accounts | Suppression de compte : toutes les données effacées, départ du groupe appliqué (s12 AC1-3) | données d'étudiant conservées, violation RGPD | intégration | `apps/api/src/modules/accounts/delete.int.spec.ts` (à écrire) |
+| Domaine (billing) | Webhook à signature invalide rejeté avant tout effet (s14 AC3) | premium offert à n'importe qui | unitaire | `apps/api/src/modules/billing/webhook-signature.unit.spec.ts` (à écrire) |
+| API billing | Webhook idempotent et tolérant au désordre : dernier état réel du prestataire (s15 AC3-4) | statut faux, premium perdu ou gardé sans payer | intégration | `apps/api/src/modules/billing/webhook-sync.int.spec.ts` (à écrire) |
+| Autorisation | **Matrice des rôles** (visiteur, utilisateur, membre G, admin G, membre d'un autre groupe) × actions (habits d'autrui, classement/fil/membres de G, retirer un membre) | fuite de données entre utilisateurs ou entre groupes | intégration (matrice) | `apps/api/src/modules/auth/access-policy.spec.ts` (à écrire) : **seul test de la matrice** ; les policies restent par module (ADR 007) |
+| Base (RLS) | Connecté en `ht_app` sans `app.user_id` : zéro ligne ; avec un contexte : ses seules lignes (ADR 007). Invariant générique, pas la matrice des rôles | un `WHERE` oublié expose les données d'un autre | intégration (filet RLS, base seule, sans API) | `apps/api/src/db/rls.spec.ts` (à écrire) |
+| Bootstrap | L'API démarre, joint la base et répond sous `/api` | API injoignable après déploiement | intégration | `apps/api/src/modules/health/health.int.spec.ts` (existant) |
 | Web | Permission de notification refusée → l'app explique l'absence de rappel (s18 AC4) | l'utilisateur croit les rappels actifs | composant | `apps/web/src/features/reminders/ui/*.test.tsx` (à écrire) |
 | Web | CGU et confidentialité liées dans le pied de page public (s01 AC3) | inscription sans accès aux CGU | composant | `apps/web/src/widgets/footer/ui/footer.test.tsx` (à écrire) |
 | E2E | Fondation : la SPA charge et joint l'API | production cassée sans le savoir | E2E | `apps/web/e2e/smoke.spec.ts` (existant) |
