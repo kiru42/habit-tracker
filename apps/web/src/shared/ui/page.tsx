@@ -1,8 +1,10 @@
 import type * as React from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { Link } from 'react-router';
 import { cn } from 'cn';
 
 import { Alert, AlertDescription } from '@/shared/ui/alert';
-import { Button } from '@/shared/ui/button';
+import { Button, buttonVariants } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Label } from '@/shared/ui/label';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -11,7 +13,29 @@ import { Skeleton } from '@/shared/ui/skeleton';
  * Gabarits de page du design system « Bonbon » (docs/design-system.md).
  * Un écran de story part de l'un d'eux : liste, détail ou formulaire.
  * Les états vide / chargement / erreur / rempli sont ceux de docs/design/blocks.html.
+ *
+ * Zones fixes, repérées par `data-slot` (premier niveau, dans l'ordre) :
+ * - liste : `page-header`, `page-body` (l'état vide de `PageList` : `page-empty`) ;
+ * - détail et formulaire : `page-back`, `page-header`, `page-body`.
+ * Ni fil d'Ariane, ni recherche, ni pagination.
  */
+
+type PageBackLink = { to: string; label: string };
+
+/** Retour vers l'écran parent, au-dessus de l'en-tête (détail, formulaire). */
+function PageBack({ to, label }: PageBackLink) {
+  return (
+    <div data-slot="page-back" className="px-2 pt-2">
+      <Link
+        to={to}
+        className={buttonVariants({ variant: 'ghost', className: 'px-3' })}
+      >
+        <ChevronLeft aria-hidden="true" />
+        {label}
+      </Link>
+    </div>
+  );
+}
 
 function PageHeader({
   title,
@@ -29,7 +53,7 @@ function PageHeader({
   return (
     <header
       data-slot="page-header"
-      className={cn('flex items-center gap-4 px-5 pt-9 pb-2', className)}
+      className={cn('flex items-center gap-4 px-5 pt-4 pb-2', className)}
     >
       {leading}
       <div className="min-w-0 flex-1">
@@ -74,7 +98,7 @@ function PageList(props: ListState) {
         <ul aria-busy="true" className="grid gap-3">
           {[0, 1, 2].map((i) => (
             <li key={i}>
-              <Skeleton className="h-[74px] rounded-lg" />
+              <Skeleton className="h-row rounded-lg" />
             </li>
           ))}
         </ul>
@@ -96,7 +120,7 @@ function PageList(props: ListState) {
       );
     case 'empty':
       return (
-        <Card className="items-center px-4 py-6 text-center">
+        <Card data-slot="page-empty" className="items-center px-4 py-6 text-center">
           <p className="font-heading text-title font-extrabold">
             {props.title}
           </p>
@@ -132,37 +156,43 @@ function ListTemplate({
   );
 }
 
-/** Gabarit détail : en-tête (avec retour en `leading`), puis le contenu. */
+/** Gabarit détail : retour, en-tête, puis le contenu. */
 function DetailTemplate({
+  back,
   header,
   children,
 }: {
+  back: PageBackLink;
   header: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <>
+      <PageBack {...back} />
       {header}
       <PageBody>{children}</PageBody>
     </>
   );
 }
 
-/** Gabarit formulaire : en-tête, champs empilés, actions en bas, pleine largeur. */
+/** Gabarit formulaire : retour, en-tête, champs empilés, actions en bas, pleine largeur. */
 function FormTemplate({
+  back,
   header,
   fields,
   actions,
   ...props
 }: Omit<React.ComponentProps<'form'>, 'children'> & {
+  back: PageBackLink;
   header: React.ReactNode;
   fields: React.ReactNode;
   actions: React.ReactNode;
 }) {
   return (
     <>
+      <PageBack {...back} />
       {header}
-      <form className="grid content-start gap-4 px-5 pt-2 pb-6" {...props}>
+      <form data-slot="page-body" className="grid content-start gap-4 px-5 pt-2 pb-6" {...props}>
         {fields}
         <div className="grid gap-2.5 pt-2">{actions}</div>
       </form>
@@ -200,6 +230,7 @@ function Field({
 }
 
 export {
+  PageBack,
   PageHeader,
   PageBody,
   PageList,
@@ -208,4 +239,4 @@ export {
   FormTemplate,
   Field,
 };
-export type { ListState };
+export type { ListState, PageBackLink };

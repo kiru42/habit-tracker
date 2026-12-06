@@ -89,6 +89,14 @@
   --text-body: 1.0625rem;
   --text-base: 1rem;
   --text-small: 0.8125rem;
+  --text-caption: 0.75rem;
+
+  /* Mise en page : colonne de l'app, pastille d'onglet, rangée de liste, marge basse de la barre d'onglets */
+  --container-app: 30rem;
+  --spacing-tab-icon: 1.625rem;
+  --spacing-row: 4.625rem;
+  --spacing-tabbar-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  --spacing-drawer: min(20rem, 85vw);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

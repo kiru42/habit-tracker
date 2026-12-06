@@ -36,11 +36,21 @@ Définis dans : `apps/web/src/app/styles/index.css` (variables CSS, branchées s
   auto-hébergées (Fontsource, aucune requête vers un tiers). Échelle : `text-display` 32px (titre
   d'écran, Baloo) · `text-title` 22px (titre de section/carte, Baloo) · `text-body` 17px Nunito 800
   (nom d'habit) · `text-base` 16px Nunito 500 (texte, champs, boutons en 800) · `text-small` 13px
-  Nunito 700 (méta, aides, erreurs).
+  Nunito 700 (méta, aides, erreurs) · `text-caption` 12px (libellé d'onglet).
 - Espacement / rayons : échelle Tailwind (pas de 4px ; usage 4·8·12·16·20·24·32). Rayons
   `rounded-sm` 10px · `rounded-md` 16px (boutons, champs, alertes) · `rounded-lg` 22px (cartes,
   dialogues) · `rounded-full`. Relief : `--press` 4px, ombre pleine `shadow-press(-success|-secondary)`,
   le bouton s'enfonce à l'appui.
+- Mise en page (dans `@theme inline`, jamais de valeur `-[…px]` dans le layout ni les gabarits) :
+
+| Token | Valeur | Utilitaire | Usage |
+|---|---|---|---|
+| `--container-app` | 30rem (480px) | `max-w-app` | colonne de l'app, centrée au-delà |
+| `--text-caption` | 0.75rem (12px) | `text-caption` | libellé d'onglet |
+| `--spacing-tab-icon` | 1.625rem (26px) | `size-tab-icon` | pastille d'icône d'onglet |
+| `--spacing-row` | 4.625rem (74px) | `h-row` | hauteur d'une rangée de liste (squelette) |
+| `--spacing-tabbar-bottom` | `max(1.25rem, env(safe-area-inset-bottom))` | `pb-tabbar-bottom` | marge basse de la barre d'onglets (encoche) |
+| `--spacing-drawer` | `min(20rem, 85vw)` | `w-drawer` | largeur du drawer latéral |
 
 ## Available components
 | Component | Source (installed here / already in the code) | Usage |
@@ -52,21 +62,53 @@ Définis dans : `apps/web/src/app/styles/index.css` (variables CSS, branchées s
 | `Alert` | shadcn, `@/shared/ui/alert` — adapté | erreur de chargement : `variant="destructive"` |
 | `Skeleton` | shadcn, `@/shared/ui/skeleton` | état chargement |
 | `Badge` | shadcn (Base UI), `@/shared/ui/badge` — adapté | statut court ; `success` pour « Faite » |
+| `Sheet` | shadcn (Base UI Dialog), `@/shared/ui/sheet` — adapté | drawer latéral (`side="right"`) : menu utilisateur du shell ; bord 2px, sans relief |
 | `AlertDialog` | shadcn (Base UI), `@/shared/ui/alert-dialog` — adapté | confirmation d'une action destructive (`AlertDialogAction variant="destructive"`) |
 | `ProgressRing` | créé ici, `@/shared/ui/progress-ring` | progression du jour (`value`/`max`), en tête de l'écran du jour |
-| `PageHeader`, `PageBody`, `PageList`, `Field` | créés ici, `@/shared/ui/page` | en-tête d'écran, corps, liste à 4 états, champ libellé + aide/erreur |
+| `PageBack`, `PageHeader`, `PageBody`, `PageList`, `Field` | créés ici, `@/shared/ui/page` | retour, en-tête d'écran, corps, liste à 4 états, champ libellé + aide/erreur |
 
 Ajouter un composant shadcn : `pnpm dlx shadcn@latest add <nom>` dans `apps/web` (alias FSD
 déjà réglés dans `components.json`), puis l'adapter aux tokens comme ceux ci-dessus. Icônes :
 `lucide-react`.
 
 ## Layout and page templates
-- Layout : `@/shared/ui/app-shell` (`AppShell`) — zone principale qui défile, barre d'onglets fixée
-  en bas (pouce), colonne de 480px max ; les onglets (`{ to, label, icon }`) sont passés par
-  `app/router.tsx` à mesure que leurs routes existent. Les écrans hors connexion (connexion,
-  inscription, pages légales) n'utilisent pas `AppShell`.
-- Templates (`@/shared/ui/page`) : liste → `ListTemplate` · détail → `DetailTemplate` ·
-  formulaire → `FormTemplate`.
+Référence : docs/design/app.html. Chaque zone porte un `data-slot` fixe ; un écran n'en ajoute pas.
+
+**Layout** — `@/shared/ui/app-shell` (`AppShell`), route-layout **sans chemin** dans
+`app/router.tsx` : il reste monté quand on change d'onglet, seul l'`<Outlet />` change.
+Colonne `max-w-app`, centrée au-delà.
+
+| Zone (`data-slot`) | Contenu |
+|---|---|
+| `app-topbar` | en haut, collée : bouton avatar (initiale sur `tile-2`, `aria-label="Menu utilisateur"`) |
+| `app-drawer` | `Sheet` à droite ouvert par l'avatar : nom affiché, puis liens Profil, CGU, Confidentialité, Déconnexion. Un lien ferme le drawer |
+| `app-main` | la page, qui défile |
+| `app-tabs` | onglets fixés en bas (pouce) : Aujourd'hui, Habits, Groupe ; actif = pastille `primary`, libellé `link` |
+
+Onglets (`{ to, label, icon }`) et compte (`{ name, links }`) sont passés par `app/router.tsx` : le
+shell ne connaît aucune route. Les écrans hors connexion (connexion, inscription, pages légales)
+n'utilisent pas `AppShell`.
+
+**Gabarits** — `@/shared/ui/page`. Zones de premier niveau, dans l'ordre ; ni fil d'Ariane, ni
+recherche, ni pagination.
+
+| Gabarit | Zones | Notes |
+|---|---|---|
+| `ListTemplate` | `page-header`, `page-body` | `page-body` contient `PageList` (4 états) ; l'état vide est `page-empty` |
+| `DetailTemplate` | `page-back`, `page-header`, `page-body` | `back={{ to, label }}` obligatoire |
+| `FormTemplate` | `page-back`, `page-header`, `page-body` | `page-body` est le `<form>` : champs `Field`, actions pleine largeur |
+
+`page-header` = `PageHeader` (titre, `eyebrow` et `action` facultatifs).
+
+**Pages d'exemple** — slice `pages/template-samples`, données statiques, routées **en développement
+seulement** (`import.meta.env.DEV`) sous `AppShell` :
+
+| Gabarit | Routes |
+|---|---|
+| Liste | `/gabarits/habits` · `/gabarits/groupes` (`?etat=vide` : état vide) |
+| Détail | `/gabarits/habits/detail` · `/gabarits/groupes/detail` |
+| Formulaire | `/gabarits/habits/nouvelle` · `/gabarits/profil/nom` (avec erreur de champ) |
+
 A story's screen starts from one of these; a screen that fits none is a design system gap.
 
 ## Themes and form factors

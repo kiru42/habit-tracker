@@ -1,5 +1,50 @@
-import { createBrowserRouter } from 'react-router';
+import { CalendarCheck, ListChecks, Users } from 'lucide-react';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { HomePage, homeLoader } from '@/pages/home';
+import {
+  DisplayNameFormSamplePage,
+  GroupDetailSamplePage,
+  GroupsListSamplePage,
+  HabitDetailSamplePage,
+  HabitFormSamplePage,
+  HabitsListSamplePage,
+  sampleAccount,
+} from '@/pages/template-samples';
+import { AppShell, type AppAccount, type AppTab } from '@/shared/ui/app-shell';
+
+// Pages d'exemple des gabarits (docs/design-system.md), sous le layout `AppShell`.
+// Développement seulement : en production, `import.meta.env.DEV` vaut false et ces routes
+// n'existent pas. L'onglet « Aujourd'hui » renvoie à l'accueil provisoire tant que l'écran
+// du jour n'existe pas.
+const sampleTabs: AppTab[] = [
+  { to: '/', label: "Aujourd'hui", icon: <CalendarCheck /> },
+  { to: '/gabarits/habits', label: 'Habits', icon: <ListChecks /> },
+  { to: '/gabarits/groupes', label: 'Groupe', icon: <Users /> },
+];
+
+const sampleAccountMenu: AppAccount = {
+  name: sampleAccount.name,
+  links: [
+    { to: '/gabarits/profil/nom', label: 'Profil' },
+    { to: '#cgu', label: 'CGU' },
+    { to: '#confidentialite', label: 'Confidentialité' },
+    { to: '/', label: 'Déconnexion' },
+  ],
+};
+
+const templateSampleRoutes: RouteObject[] = [
+  {
+    element: <AppShell tabs={sampleTabs} account={sampleAccountMenu} />,
+    children: [
+      { path: '/gabarits/habits', Component: HabitsListSamplePage },
+      { path: '/gabarits/groupes', Component: GroupsListSamplePage },
+      { path: '/gabarits/habits/detail', Component: HabitDetailSamplePage },
+      { path: '/gabarits/groupes/detail', Component: GroupDetailSamplePage },
+      { path: '/gabarits/habits/nouvelle', Component: HabitFormSamplePage },
+      { path: '/gabarits/profil/nom', Component: DisplayNameFormSamplePage },
+    ],
+  },
+];
 
 // Toutes les routes sont déclarées ici, dans la couche app (ADR 005, mode data).
 export const router = createBrowserRouter([
@@ -9,4 +54,5 @@ export const router = createBrowserRouter([
     loader: homeLoader,
     HydrateFallback: () => null,
   },
+  ...(import.meta.env.DEV ? templateSampleRoutes : []),
 ]);
