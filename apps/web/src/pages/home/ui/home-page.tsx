@@ -5,9 +5,9 @@ import type { HomeData } from '../api/home-loader';
 export function HomePage() {
   const { apiStatus } = useLoaderData<HomeData>();
   return (
-    <main>
+    <div>
       <h1>habit-tracker</h1>
       <p>API : {apiStatus}</p>
-    </main>
+    </div>
   );
 }
