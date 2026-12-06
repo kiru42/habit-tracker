@@ -6,6 +6,7 @@
 Ambiance « chaleureux et doux » ; références Duolingo (validation qui donne envie de
 recommencer, ton complice) et Linear (sobriété de la mise en page). Cible : étudiants, téléphone,
 usage quotidien.
+Références détaillées (gardé / rejeté) : docs/design/references.md.
 Vitrines : docs/design/ — références, régénérées quand ce fichier change ; jamais la source.
 Directions écartées : docs/design/directions/ (a « Carnet », c « Jardin »).
 
