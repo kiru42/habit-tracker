@@ -41,6 +41,21 @@
   .auth { padding: 64px 24px 24px; display: grid; gap: 16px; }
   .auth .muted { margin: 0; }
   .icon-btn { width: 44px; min-height: 44px; padding: 0; }
+  /* Layout public (hors connexion) : marque en haut, page, pied de page avec les liens légaux */
+  .pub-top { padding: 16px 20px 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--foreground); text-decoration: none; font: 800 var(--text-title)/1 var(--font-display); }
+  .brand i { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; font-style: normal; font-size: 18px; box-shadow: 0 3px 0 var(--primary-edge); }
+  .pub-main { flex: 1; align-content: start; }
+  .pub-foot { margin-top: auto; padding: 8px 12px 20px; border-top: 2px solid var(--border); display: flex; justify-content: center; gap: 4px; }
+  .pub-foot a { min-height: 48px; display: inline-flex; align-items: center; padding: 0 12px; color: var(--link); font-weight: 800; font-size: var(--text-small); text-decoration: none; border-radius: var(--radius-md); }
+  .pub-foot a[aria-current="page"] { color: var(--muted-foreground); }
+  /* Gabarit document : en-tête (titre + date), notice éventuelle, sections titrées */
+  .doc-head { padding: 16px 20px 8px; }
+  .doc-head .date { color: var(--muted-foreground); font-weight: 700; font-size: var(--text-small); margin: 0 0 4px; }
+  .doc { padding: 8px 20px 32px; display: grid; gap: 24px; }
+  .doc section { display: grid; gap: 8px; }
+  .doc p { margin: 0; line-height: 1.6; }
+  .doc ul { margin: 0; padding-left: 20px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -52,7 +67,8 @@
 <div class="phone">
   <!-- s02 — Connexion -->
   <section class="screen" id="connexion" aria-label="Connexion">
-    <div class="auth">
+    <header class="pub-top"><a class="brand" href="#connexion"><i>h</i>habit-tracker</a></header>
+    <div class="auth pub-main">
       <p class="display">Content de te revoir</p>
       <p class="muted">Connecte-toi pour retrouver tes habits.</p>
       <div><label class="label" for="email">Email</label><input class="input" id="email" type="email" value="lea.martin@etu.univ.fr"></div>
@@ -61,6 +77,38 @@
       <a class="btn ghost" href="#connexion">Mot de passe oublié ?</a>
       <p class="muted" style="text-align:center">Pas encore de compte ? <a href="#connexion" style="color:var(--link);font-weight:800">Créer un compte</a></p>
     </div>
+    <footer class="pub-foot"><a href="#cgu">CGU</a><a href="#confidentialite">Confidentialité</a></footer>
+  </section>
+
+  <!-- s01 — CGU (layout public + gabarit document) -->
+  <section class="screen" id="cgu" aria-label="CGU">
+    <header class="pub-top"><a class="brand" href="#connexion"><i>h</i>habit-tracker</a></header>
+    <div class="pub-main">
+      <div class="doc-head"><p class="date">Mise à jour le 6 décembre 2026</p><h2 class="display">Conditions d'utilisation</h2></div>
+      <article class="doc">
+        <div class="cheer">Texte provisoire : la version définitive arrive avant l'ouverture au panel.</div>
+        <section><h3 class="title">Le service</h3><p>habit-tracker t'aide à tenir tes habits au quotidien et à te motiver avec ton groupe. Le service est gratuit jusqu'à trois habits ; au-delà, un abonnement premium est proposé.</p></section>
+        <section><h3 class="title">Ton compte</h3><p>Tu crées ton compte avec ton email et un mot de passe. Tu es responsable de ce qui est fait depuis ton compte et tu peux le supprimer à tout moment depuis ton profil.</p></section>
+        <section><h3 class="title">Ce qu'on attend de toi</h3><ul><li>Choisir un nom affiché qui ne blesse personne.</li><li>Ne pas partager le lien d'un groupe en dehors des personnes invitées.</li><li>Ne pas tenter de contourner les limites du service.</li></ul></section>
+        <section><h3 class="title">Nous contacter</h3><p>Une question sur ces conditions : écris-nous depuis le lien d'aide de ton profil.</p></section>
+      </article>
+    </div>
+    <footer class="pub-foot"><a href="#cgu" aria-current="page">CGU</a><a href="#confidentialite">Confidentialité</a></footer>
+  </section>
+
+  <!-- s01 — Confidentialité -->
+  <section class="screen" id="confidentialite" aria-label="Confidentialité">
+    <header class="pub-top"><a class="brand" href="#connexion"><i>h</i>habit-tracker</a></header>
+    <div class="pub-main">
+      <div class="doc-head"><p class="date">Mise à jour le 6 décembre 2026</p><h2 class="display">Politique de confidentialité</h2></div>
+      <article class="doc">
+        <div class="cheer">Texte provisoire : la version définitive arrive avant l'ouverture au panel.</div>
+        <section><h3 class="title">Ce qu'on garde</h3><p>Ton email, ton nom affiché, tes habits et les jours où tu les as validées. Rien d'autre : pas de localisation, pas de contacts.</p></section>
+        <section><h3 class="title">Qui le voit</h3><p>Les membres de tes groupes voient ton nom affiché, tes points et tes validations. Ils ne voient jamais ton email.</p></section>
+        <section><h3 class="title">Combien de temps</h3><p>Tant que ton compte existe. Quand tu le supprimes, tes données sont effacées.</p></section>
+      </article>
+    </div>
+    <footer class="pub-foot"><a href="#cgu">CGU</a><a href="#confidentialite" aria-current="page">Confidentialité</a></footer>
   </section>
 
   <!-- s06 — Aujourd'hui -->

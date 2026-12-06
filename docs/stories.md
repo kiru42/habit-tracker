@@ -3,11 +3,14 @@
 > One story = one shippable slice, written to be executed by an agent.
 > Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
 
-Source de toutes les stories : `docs/prd.md` (commit `c7afd05`).
+Source des stories s01 à s20 : `docs/prd.md` (commit `c7afd05`) ; s21 et s22 :
+`docs/intents/i001-landing-waitlist.md`.
 
 Hors stories : le calcul du signal de l'hypothèse (PRD, « Hypothesis to verify ») ne change
 aucun comportement du produit ; il passe par `/ztp-chore` une fois les données de validation
-en place (après s06, s17).
+en place (après s06, s17). De même, la suppression des adresses de la liste d'attente après le
+lancement (intention i001, contrainte RGPD, question ouverte (b)) passe par `/ztp-chore` ou un
+ticket une fois le lancement daté.
 
 ## Story s01-legal-pages — Pages CGU et politique de confidentialité
 Source: docs/prd.md
@@ -73,8 +76,9 @@ Source: docs/prd.md
 s02-signup-login.
 
 ### Agentic notes
-Jeton à usage unique, durée de validité courte. Envoi d'email : prestataire à choisir à
-l'architecture (budget minimal). Ne pas révéler l'existence d'un compte.
+Jeton à usage unique, durée de validité courte. Envoi d'email : réutilise le port email et
+l'ADR du prestataire posés par la première story qui envoie un email (s22 si elle est livrée
+avant ; sinon cette story les pose et s22 les réutilise). Budget minimal. Ne pas révéler l'existence d'un compte.
 
 ## Story s04-edit-display-name — Modifier son nom affiché
 Source: docs/prd.md
@@ -241,7 +245,7 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Le fil liste les validations récentes des membres du groupe, la plus récente en premier, avec le nom affiché et l'habit.
+- [ ] AC1 — Le fil liste les validations des 7 derniers jours des membres du groupe, la plus récente en premier, avec le nom affiché et l'habit ; une validation plus ancienne n'y figure pas.
 - [ ] AC2 — Une validation annulée disparaît du fil.
 - [ ] AC3 — Quand un membre valide une habit, un autre membre qui ouvre ensuite l'écran du fil voit cette validation en tête.
 - [ ] AC4 — Seuls les membres du groupe peuvent voir son fil.
@@ -250,7 +254,7 @@ Source: docs/prd.md
 s06-check-habit, s08-create-join-group.
 
 ### Agentic notes
-Nombre d'éléments affichés : une limite raisonnable, sans pagination. Pas de commentaires
+Borne : les 7 derniers jours (au plus 10 membres, volume borné), sans pagination. Pas de commentaires
 ni réactions (hors périmètre).
 
 ## Story s12-delete-account — Supprimer son compte
@@ -378,7 +382,7 @@ Source: docs/prd.md
 - [ ] AC1 — Au passage en gratuit avec plus de 3 habits actives, les 3 plus anciennes (date de création) restent actives et les autres apparaissent comme gelées.
 - [ ] AC2 — Une habit gelée ne peut pas être validée et ne compte pas dans les validations attendues.
 - [ ] AC3 — Le gel ne casse pas la série et ne retire aucun point.
-- [ ] AC4 — Au réabonnement, les habits gelées redeviennent actives.
+- [ ] AC4 — Au réabonnement, les habits gelées redeviennent actives et leur série reprend à sa valeur d'avant le gel : les jours gelés ne comptent pas comme manqués.
 - [ ] AC5 — Une habit gelée conserve son historique.
 - [ ] AC6 — Un utilisateur gratuit avec 3 habits actives et des habits gelées archive une habit active : aucune habit gelée ne redevient active, et il peut créer une nouvelle habit.
 - [ ] AC7 — Une habit gelée peut être archivée mais pas renommée.
@@ -445,12 +449,70 @@ Source: docs/prd.md
 - [ ] AC1 — Une nouvelle validation d'un membre apparaît dans le fil ouvert des autres membres sans recharger.
 - [ ] AC2 — Une validation annulée disparaît du fil ouvert des autres membres sans recharger.
 - [ ] AC3 — Un utilisateur ne reçoit que le fil de son propre groupe.
+- [ ] AC4 — Un membre qui quitte ou est retiré du groupe cesse de recevoir son fil.
+- [ ] AC5 — Une validation faite par un membre pendant la coupure de connexion d'un autre membre apparaît dans le fil ouvert de ce dernier dès le retour de la connexion, sans recharger.
 
 ### Dependencies
 s19-live-leaderboard, s11-activity-feed.
 
 ### Agentic notes
 Réutilise la brique temps réel de s19. Pas de notification quand un ami valide (hors périmètre).
+
+## Story s21-landing-page — Présenter le produit sur la landing
+Source: docs/intents/i001-landing-waitlist.md
+
+**As a** étudiant arrivé par un lien partagé **I want** comprendre en un coup d'œil ce que fait l'app **so that** j'aie envie de m'inscrire avec mon groupe.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — La racine `/` affiche la landing sans être connecté : ce que fait l'app et le principe du groupe (points, séries, classement).
+- [ ] AC2 — La landing porte le pied de page public, avec les liens CGU et confidentialité.
+
+### Dependencies
+s01-legal-pages (layout public et pied de page). Prérequis hors story : le layout public et
+les blocs de landing ajoutés par `/ztp-design-system`.
+
+### Agentic notes
+Remplace la page provisoire `pages/home` (exception nommée de la rule layout-gabarits, à
+retirer). Le smoke E2E (`apps/web/e2e/smoke.spec.ts`) vérifie « API : ok » sur `/` : il est
+à réécrire dans cette story pour garder un parcours qui joint l'API. Tokens Bonbon seulement ;
+blocs inspirés de Magic UI, Aceternity UI et shadcn blocks, adaptés par `/ztp-design-system`,
+jamais copiés dans la story. Tutoiement. Itérer une section à la fois avec relecture du membre.
+L'appel à rejoindre la liste d'attente et son formulaire arrivent avec s22 : aucun bouton ni
+ancre vers un formulaire absent dans cette story.
+
+## Story s22-waitlist-signup — S'inscrire sur la liste d'attente
+Source: docs/intents/i001-landing-waitlist.md
+
+**As a** étudiant intéressé **I want** laisser mon email pour être prévenu du lancement **so that** mon groupe et moi puissions démarrer dès l'ouverture.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — L'appel à rejoindre la liste d'attente, sur la landing, mène au formulaire d'inscription, qui affiche la finalité « te prévenir du lancement » à côté de la case de consentement.
+- [ ] AC2 — Un email valide avec le consentement coché enregistre une inscription en attente et envoie un email de confirmation ; la page affiche de vérifier sa boîte.
+- [ ] AC3 — Sans consentement coché, l'inscription est refusée et rien n'est enregistré ni envoyé.
+- [ ] AC4 — Le lien de confirmation passe l'inscription de « en attente » à « confirmée » et affiche une confirmation.
+- [ ] AC5 — Un lien de confirmation inconnu ou déjà utilisé est refusé sans rien modifier.
+- [ ] AC6 — Une deuxième inscription avec un email déjà inscrit affiche la même réponse qu'une nouvelle inscription et ne crée pas de doublon.
+
+### Dependencies
+s21-landing-page.
+
+### Agentic notes
+Risque (4) : première story qui envoie un email. Le prestataire (gratuit ou bas coût, réutilisé
+par s03) se tranche par une ADR dans cette story, derrière un port email (deux adapters :
+production + test, conventions du projet). Double opt-in pour la liste d'attente seulement :
+l'exclusion « Vérification de l'email » du PRD reste vraie pour les comptes (décision de
+périmètre de l'intention). RGPD : email seul, finalité « te prévenir du lancement » affichée à
+côté du consentement ; ne pas révéler si un email est déjà inscrit. Route publique soumise à
+la limitation de débit comme connexion et inscription (docs/architecture.md). Nouvelle table :
+migration et base dédiée de sandbox. Le nombre d'inscrits confirmés se lit hors de l'app
+(SQL ou `/ztp-ops`) : aucun écran. Suppression des adresses après le lancement et email
+d'annonce : questions reportées de l'intention, hors de cette story.
 
 ## Questions ouvertes (à trancher avant le plan de la story concernée)
 

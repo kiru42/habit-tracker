@@ -120,7 +120,10 @@ function PageList(props: ListState) {
       );
     case 'empty':
       return (
-        <Card data-slot="page-empty" className="items-center px-4 py-6 text-center">
+        <Card
+          data-slot="page-empty"
+          className="items-center px-4 py-6 text-center"
+        >
           <p className="font-heading text-title font-extrabold">
             {props.title}
           </p>
@@ -192,11 +195,65 @@ function FormTemplate({
     <>
       <PageBack {...back} />
       {header}
-      <form data-slot="page-body" className="grid content-start gap-4 px-5 pt-2 pb-6" {...props}>
+      <form
+        data-slot="page-body"
+        className="grid content-start gap-4 px-5 pt-2 pb-6"
+        {...props}
+      >
         {fields}
         <div className="grid gap-2.5 pt-2">{actions}</div>
       </form>
     </>
+  );
+}
+
+/**
+ * Gabarit document (texte long : CGU, confidentialité) : en-tête, bandeau facultatif
+ * (`page-notice`, ex. « Texte provisoire »), puis des `DocumentSection`. Pas de retour :
+ * on en sort par la marque ou le pied de page du layout public.
+ */
+function DocumentTemplate({
+  header,
+  notice,
+  children,
+}: {
+  header: React.ReactNode;
+  notice?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      {header}
+      {notice && (
+        <div data-slot="page-notice" className="px-5 pt-2">
+          <p className="rounded-md bg-secondary px-4 py-3 font-bold text-secondary-foreground">
+            {notice}
+          </p>
+        </div>
+      )}
+      <article
+        data-slot="page-body"
+        className="grid content-start gap-6 px-5 pt-4 pb-8"
+      >
+        {children}
+      </article>
+    </>
+  );
+}
+
+/** Une section d'un document : titre, puis paragraphes `<p>` ou listes `<ul>`. */
+function DocumentSection({
+  title,
+  children,
+}: {
+  title: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-2 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5">
+      <h2 className="font-heading text-title font-extrabold">{title}</h2>
+      {children}
+    </section>
   );
 }
 
@@ -237,6 +294,8 @@ export {
   ListTemplate,
   DetailTemplate,
   FormTemplate,
+  DocumentTemplate,
+  DocumentSection,
   Field,
 };
 export type { ListState, PageBackLink };

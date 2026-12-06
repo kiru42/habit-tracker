@@ -66,6 +66,8 @@ Définis dans : `apps/web/src/app/styles/index.css` (variables CSS, branchées s
 | `AlertDialog` | shadcn (Base UI), `@/shared/ui/alert-dialog` — adapté | confirmation d'une action destructive (`AlertDialogAction variant="destructive"`) |
 | `ProgressRing` | créé ici, `@/shared/ui/progress-ring` | progression du jour (`value`/`max`), en tête de l'écran du jour |
 | `PageBack`, `PageHeader`, `PageBody`, `PageList`, `Field` | créés ici, `@/shared/ui/page` | retour, en-tête d'écran, corps, liste à 4 états, champ libellé + aide/erreur |
+| `DocumentSection` | créé ici, `@/shared/ui/page` | section d'un document : titre `text-title`, puis `<p>` ou `<ul>` (puces), interligne aéré |
+| `PublicShell` | créé ici, `@/shared/ui/public-shell` | layout des pages hors connexion (voir « Layout and page templates ») |
 
 Ajouter un composant shadcn : `pnpm dlx shadcn@latest add <nom>` dans `apps/web` (alias FSD
 déjà réglés dans `components.json`), puis l'adapter aux tokens comme ceux ci-dessus. Icônes :
@@ -87,7 +89,20 @@ Colonne `max-w-app`, centrée au-delà.
 
 Onglets (`{ to, label, icon }`) et compte (`{ name, links }`) sont passés par `app/router.tsx` : le
 shell ne connaît aucune route. Les écrans hors connexion (connexion, inscription, pages légales)
-n'utilisent pas `AppShell`.
+n'utilisent pas `AppShell` : ils sont sous `PublicShell`.
+
+**Layout public** — `@/shared/ui/public-shell` (`PublicShell`), route-layout **sans chemin** pour
+toutes les pages hors connexion (pages légales, connexion, inscription, mot de passe oublié,
+landing). Même colonne `max-w-app`.
+
+| Zone (`data-slot`) | Contenu |
+|---|---|
+| `public-topbar` | marque : pastille « h » `primary` en relief + « habit-tracker » (`font-heading`, `text-title`), lien vers `/` |
+| `public-main` | la page, qui défile |
+| `public-footer` | bordure haute 2px, liens centrés (`text-small`, `link`, cible 48px) ; la page courante est en `muted-foreground` |
+
+Les liens du pied de page (`{ to, label }` : CGU, Confidentialité) sont passés par
+`app/router.tsx` : le shell ne connaît aucune route.
 
 **Gabarits** — `@/shared/ui/page`. Zones de premier niveau, dans l'ordre ; ni fil d'Ariane, ni
 recherche, ni pagination.
@@ -97,17 +112,19 @@ recherche, ni pagination.
 | `ListTemplate` | `page-header`, `page-body` | `page-body` contient `PageList` (4 états) ; l'état vide est `page-empty` |
 | `DetailTemplate` | `page-back`, `page-header`, `page-body` | `back={{ to, label }}` obligatoire |
 | `FormTemplate` | `page-back`, `page-header`, `page-body` | `page-body` est le `<form>` : champs `Field`, actions pleine largeur |
+| `DocumentTemplate` | `page-header`, `page-notice` (facultatif), `page-body` | texte long (CGU, confidentialité). Pas de retour. `page-header` : date de mise à jour en `eyebrow` ; `page-notice` : bandeau `secondary` (ex. « Texte provisoire ») ; `page-body` est un `<article>` de `DocumentSection` |
 
 `page-header` = `PageHeader` (titre, `eyebrow` et `action` facultatifs).
 
 **Pages d'exemple** — slice `pages/template-samples`, données statiques, routées **en développement
-seulement** (`import.meta.env.DEV`) sous `AppShell` :
+seulement** (`import.meta.env.DEV`) sous `AppShell`, sauf le document, sous `PublicShell` :
 
 | Gabarit | Routes |
 |---|---|
 | Liste | `/gabarits/habits` · `/gabarits/groupes` (`?etat=vide` : état vide) |
 | Détail | `/gabarits/habits/detail` · `/gabarits/groupes/detail` |
 | Formulaire | `/gabarits/habits/nouvelle` · `/gabarits/profil/nom` (avec erreur de champ) |
+| Document | `/gabarits/document` · `/gabarits/document/autre` (les deux liens du pied de page) |
 
 A story's screen starts from one of these; a screen that fits none is a design system gap.
 
@@ -144,3 +161,7 @@ chaque paire texte/surface des composants et gabarits, puis par calcul sur les p
 absentes de l'aperçu (tuiles 2 à 4, `success-foreground`, liens sur `secondary`/`muted`). Seuil
 4,5:1, 3:1 pour le grand texte. Paire la plus juste : `link` sur `muted` en clair, 4,63:1.
 Correction faite : `link` clair `#c2492a` → `#b03f24` (4,02:1 sur `secondary`).
+Layout public et gabarit document (ajout du 6 décembre 2026) : mesurés sur `/gabarits/document`,
+même méthode, clair et sombre ; aucun nouveau token. Plus juste : `muted-foreground` sur
+`background` (eyebrow, lien courant du pied de page) en clair, 5,45:1 ; `link` sur `background`
+5,49:1 ; pastille de marque (`primary-foreground` sur `primary`) 6,16:1.
