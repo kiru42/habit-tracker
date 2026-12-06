@@ -9,6 +9,7 @@ usage quotidien.
 Références détaillées (gardé / rejeté) : docs/design/references.md.
 Vitrines : docs/design/ — références, régénérées quand ce fichier change ; jamais la source.
 Directions écartées : docs/design/directions/ (a « Carnet », c « Jardin »).
+Décision et raisons des rejets : docs/decisions/012-direction-visuelle-bonbon.md.
 
 ## Tokens
 Définis dans : `apps/web/src/app/styles/index.css` (variables CSS, branchées sur Tailwind v4 par
