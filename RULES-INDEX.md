@@ -18,6 +18,8 @@ tout autre agent les lit avant d'éditer un fichier de la zone. La table « Zone
 | [web-fsd](.claude/rules/web-fsd.md) | couches FSD, slices, routes, réseau, helpers, formulaires, erreurs de loader, tests | `**/apps/web/src/**` | avant de créer ou modifier du code de la SPA |
 | [web-config](.claude/rules/web-config.md) | variables de l'outillage web lues par `loadEnv` et validées par `web-env.ts`, SPA sans variable d'environnement | `**/apps/web/vite.config.ts`, `**/apps/web/playwright.config.ts`, `**/apps/web/.env.example` | avant d'ajouter ou lire une variable côté web |
 | [web-e2e](.claude/rules/web-e2e.md) | parcours Playwright : un spec par parcours, fixtures par l'API, isolation, sélecteurs accessibles, attente web-first, `retries` à 0 | `**/apps/web/e2e/**` | avant d'écrire ou modifier un spec E2E |
+| [dependances](.claude/rules/dependances.md) | dépendance ajoutée ou montée d'une majeure : ADR qui la nomme, options écartées, track `full`, paquet qui l'utilise | `**/package.json`, `**/pnpm-workspace.yaml` | avant d'ajouter ou de monter une dépendance |
+| [regles-metier](.claude/rules/regles-metier.md) | une règle métier, un test `AC<n> — …` à un seul niveau, inscrite dans `strategie.md` avant le code, rouge à la neutralisation | `**/apps/api/src/modules/**`, `**/apps/web/src/features/**` | avant d'écrire ou modifier une règle métier |
 
 ¹ Aucun `schema.ts` de module n'existe encore : ce glob ne correspond à aucun fichier
 suivi tant qu'aucune story n'a créé de table.
