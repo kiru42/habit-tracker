@@ -300,7 +300,7 @@ Ship confirmation: human
 Story track:       auto
 Flow threshold:    2
 Design source:     internal
-Design skill:      —
+Design skill:      frontend-design
 Design tool:       —
 Design validation: human
 Test budget:       25
@@ -505,6 +505,9 @@ touche `Sandbox schema`. PostgreSQL local : `pnpm db:up` (Docker, port 5433).
 | api-config | `**/apps/api/src/config/**`, `**/apps/api/.env.example` | .claude/rules/api-config.md | variable déclarée dans `envSchema` et `.env.example`, lue via `loadEnv()`, validée au démarrage |
 | api-bootstrap | `**/apps/api/src/main.ts`, `**/apps/api/src/app.setup.ts`, `**/apps/api/src/app.module.ts`, `**/apps/api/src/openapi.ts` | .claude/rules/api-bootstrap.md | configuration globale dans `setupApp()` seul, `main.ts` minimal, pipe Zod global, pas de filtre d'exception |
 | web-config | `**/apps/web/vite.config.ts`, `**/apps/web/playwright.config.ts`, `**/apps/web/.env.example` | .claude/rules/web-config.md | SPA sans variable d'environnement, outillage validé par `web-env.ts`, `.env.example` à jour |
+| design-system | `**/apps/web/src/app/**`, `**/apps/web/src/pages/**`, `**/apps/web/src/shared/ui/**` | .claude/rules/design-system.md | tokens seulement, composants de `@/shared/ui`, écart → arrêt et proposition via `/ztp-design-system`, `shared/ui` ne change que par là |
+| layout-gabarits | `**/apps/web/src/app/router.tsx`, `**/apps/web/src/pages/**`, `**/apps/web/src/shared/ui/app-shell.tsx`, `**/apps/web/src/shared/ui/page.tsx` | .claude/rules/layout-gabarits.md | écran connecté sous `AppShell`, une page = un gabarit (liste/détail/formulaire), aucune zone `data-slot` ajoutée, exception `pages/home` |
+| implementation-ui | `**/apps/web/src/app/**`, `**/apps/web/src/pages/**` | .claude/rules/implementation-ui.md | 8 lignes vérifiables : rien en dur, rien réinventé, rien hors gabarit, tutoiement, pas de texte blanc, pas d'icône par habit |
 | web-e2e | `**/apps/web/e2e/**` | .claude/rules/web-e2e.md | un spec par parcours, fixtures par l'API, sélecteurs accessibles, attente web-first, `retries` à 0 |
 | tests-strategie | `**/*.spec.ts`, `**/*.test.tsx`, `**/apps/web/e2e/**` | .claude/rules/tests/strategie.md | niveaux, définition de fini, une règle = un niveau = un fichier, matrice des rôles dans auth/access-policy.spec.ts |
 | tests-api-domain | `**/apps/api/src/modules/**/*.unit.spec.ts` | .claude/rules/tests/api-domain.md | invariants purs du domaine, sans Nest, base, repository ni mock |
