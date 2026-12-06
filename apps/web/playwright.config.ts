@@ -1,11 +1,12 @@
-import { defineConfig, devices } from '@playwright/test'
-import { loadEnv } from 'vite'
+import { defineConfig, devices } from '@playwright/test';
+import { loadEnv } from 'vite';
+import { readWebEnv } from './web-env.ts';
 
 // Suite navigateur contre les builds de production de la SPA et de l'API (base de la sandbox).
-// Ports lus dans les .env.local de la sandbox ; Playwright démarre les deux process.
-const web = loadEnv('development', process.cwd(), '')
-const apiPort = new URL(web.API_URL ?? 'http://localhost:3000').port || '3000'
-const webPort = web.WEB_PORT ?? '5173'
+// Ports lus dans apps/web/.env.local de la sandbox et validés (web-env.ts) ; Playwright démarre les deux process.
+const web = readWebEnv(loadEnv('development', process.cwd(), ''));
+const apiUrl = new URL(web.API_URL);
+const webPort = web.WEB_PORT;
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,13 +18,11 @@ export default defineConfig({
     baseURL: `http://localhost:${webPort}`,
     trace: 'retain-on-failure',
   },
-  projects: [
-    { name: 'chromium', use: { ...devices['Pixel 7'] } },
-  ],
+  projects: [{ name: 'chromium', use: { ...devices['Pixel 7'] } }],
   webServer: [
     {
       command: 'pnpm --filter api build && pnpm --filter api start:prod',
-      url: `http://localhost:${apiPort}/api/health`,
+      url: new URL('/api/health', apiUrl).href,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
@@ -33,4 +32,4 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
   ],
-})
+});

@@ -494,8 +494,11 @@ touche `Sandbox schema`. PostgreSQL local : `pnpm db:up` (Docker, port 5433).
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
 | api-modules | `**/apps/api/src/modules/**` | .claude/rules/api-modules.md | module = dossier + index.ts, Zod en entrée, helpers locaux, exceptions Nest, tests à l'interface sur vraie base |
-| api-db | `**/apps/api/src/db/**`, `**/apps/api/drizzle.config.ts`, `**/apps/api/src/modules/*/schema.ts` | .claude/rules/api-db.md | migrations drizzle-kit uniquement, immuables, RLS forcé, rôles |
+| api-db | `**/apps/api/src/db/**`, `**/apps/api/drizzle.config.ts`, `**/apps/api/src/modules/*/schema.ts`, `**/infra/postgres/**` | .claude/rules/api-db.md | migrations drizzle-kit uniquement, immuables, RLS forcé, rôles (cluster dans `infra/postgres/`, via ADR) |
 | web-fsd | `**/apps/web/src/**` | .claude/rules/web-fsd.md | couches FSD, index.ts par slice, réseau via @/shared/api, routes dans app/router.tsx, helpers en lib/, Zod en model/, erreurs loader → ErrorBoundary |
 | api-client | `**/packages/api-client/**` | .claude/rules/api-client.md | contrat et types générés, jamais édités, `pnpm contract` |
 | api-common | `**/apps/api/src/common/**` | .claude/rules/api-common.md | helpers purs transverses, sans métier, n'importe aucun module, ici seulement au 2e module |
 | api-config | `**/apps/api/src/config/**`, `**/apps/api/.env.example` | .claude/rules/api-config.md | variable déclarée dans `envSchema` et `.env.example`, lue via `loadEnv()`, validée au démarrage |
+| api-bootstrap | `**/apps/api/src/main.ts`, `**/apps/api/src/app.setup.ts`, `**/apps/api/src/app.module.ts`, `**/apps/api/src/openapi.ts` | .claude/rules/api-bootstrap.md | configuration globale dans `setupApp()` seul, `main.ts` minimal, pipe Zod global, pas de filtre d'exception |
+| web-config | `**/apps/web/vite.config.ts`, `**/apps/web/playwright.config.ts`, `**/apps/web/.env.example` | .claude/rules/web-config.md | SPA sans variable d'environnement, outillage validé par `web-env.ts`, `.env.example` à jour |
+| web-e2e | `**/apps/web/e2e/**` | .claude/rules/web-e2e.md | un spec par parcours, fixtures par l'API, sélecteurs accessibles, attente web-first, `retries` à 0 |
