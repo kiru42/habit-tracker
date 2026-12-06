@@ -62,7 +62,8 @@ const templateSampleRoutes: RouteObject[] = [
 ];
 
 // Toutes les routes sont déclarées ici, dans la couche app (ADR 005, mode data).
-export const router = createBrowserRouter([
+// La table est exportée pour que les tests montent la vraie table dans un routeur mémoire.
+export const routes: RouteObject[] = [
   {
     path: '/',
     Component: HomePage,
@@ -70,4 +71,6 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
   },
   ...(import.meta.env.DEV ? templateSampleRoutes : []),
-]);
+];
+
+export const router = createBrowserRouter(routes);
