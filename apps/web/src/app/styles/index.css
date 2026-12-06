@@ -1,9 +1,144 @@
-/* Base minimale. Les tokens et composants arrivent avec /ztp-design-system. */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource/baloo-2/800.css';
+@import '@fontsource-variable/nunito';
+
+/* Design system « Bonbon » — source : docs/design-system.md.
+   Le thème suit le réglage du téléphone (prefers-color-scheme), sans bascule dans l'app. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
 :root {
-  font-family: system-ui, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
+  --background: #fff6ef;
+  --foreground: #3a2b2b;
+  --card: #ffffff;
+  --card-foreground: #3a2b2b;
+  --popover: #ffffff;
+  --popover-foreground: #3a2b2b;
+  --primary: #ff8a65;
+  --primary-foreground: #4a1d0e;
+  --primary-edge: #e5683f;
+  --link: #b03f24;
+  --secondary: #ffe3d6;
+  --secondary-foreground: #3a2b2b;
+  --muted: #f1e2d6;
+  --muted-foreground: #7a5f59;
+  --accent: #ffe3d6;
+  --accent-foreground: #3a2b2b;
+  --destructive: #b91c1c;
+  --destructive-soft: #fde2df;
+  --border: #f1e2d6;
+  --input: #ead7c8;
+  --ring: #ff8a65;
+  --success: #4cc38a;
+  --success-foreground: #0f3b25;
+  --success-edge: #2f9f69;
+  --success-soft: #dcf5e8;
+  --tile-1: #ffe3d6;
+  --tile-2: #e6e1ff;
+  --tile-3: #d9f1fb;
+  --tile-4: #fff0c2;
+  --radius: 1rem;
+  --press: 4px;
 }
 
-body {
-  margin: 0;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #221a1c;
+    --foreground: #fbeee8;
+    --card: #2e2427;
+    --card-foreground: #fbeee8;
+    --popover: #2e2427;
+    --popover-foreground: #fbeee8;
+    --primary: #ff9a7a;
+    --primary-foreground: #2a0f06;
+    --primary-edge: #c9603f;
+    --link: #ff9a7a;
+    --secondary: #4a2c25;
+    --secondary-foreground: #fbeee8;
+    --muted: #40333a;
+    --muted-foreground: #c0a8a2;
+    --accent: #4a2c25;
+    --accent-foreground: #fbeee8;
+    --destructive: #ff8a80;
+    --destructive-soft: #3d1f1f;
+    --border: #40333a;
+    --input: #54444b;
+    --ring: #ff9a7a;
+    --success: #5cd69b;
+    --success-foreground: #0a2a1a;
+    --success-edge: #2f9f69;
+    --success-soft: #1f3b2f;
+    --tile-1: #4a2c25;
+    --tile-2: #352f52;
+    --tile-3: #213e4a;
+    --tile-4: #4a3f1d;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Nunito Variable', sans-serif;
+  --font-heading: 'Baloo 2', sans-serif;
+
+  --text-display: 2rem;
+  --text-display--line-height: 1.05;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.1;
+  --text-body: 1.0625rem;
+  --text-base: 1rem;
+  --text-small: 0.8125rem;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-edge: var(--primary-edge);
+  --color-link: var(--link);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-edge: var(--success-edge);
+  --color-success-soft: var(--success-soft);
+  --color-tile-1: var(--tile-1);
+  --color-tile-2: var(--tile-2);
+  --color-tile-3: var(--tile-3);
+  --color-tile-4: var(--tile-4);
+
+  /* sm 10 · md 16 · lg 22 — les rayons de la vitrine */
+  --radius-sm: calc(var(--radius) * 0.625);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.375);
+  --radius-xl: calc(var(--radius) * 1.375);
+
+  --shadow-press: 0 var(--press) 0 var(--primary-edge);
+  --shadow-press-success: 0 var(--press) 0 var(--success-edge);
+  --shadow-press-secondary: 0 var(--press) 0 var(--input);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply m-0 bg-background text-foreground;
+  }
 }
