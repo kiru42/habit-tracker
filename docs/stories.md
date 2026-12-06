@@ -452,6 +452,62 @@ s19-live-leaderboard, s11-activity-feed.
 ### Agentic notes
 Réutilise la brique temps réel de s19. Pas de notification quand un ami valide (hors périmètre).
 
+## Story s21-landing-page — Présenter le produit sur la landing
+Source: docs/intents/i001-landing-waitlist.md
+
+**As a** étudiant arrivé par un lien partagé **I want** comprendre en un coup d'œil ce que fait l'app **so that** j'aie envie de m'inscrire avec mon groupe.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — La racine `/` affiche la landing sans être connecté : ce que fait l'app, le principe du groupe (points, séries, classement) et un appel à rejoindre la liste d'attente.
+- [ ] AC2 — L'appel à rejoindre la liste d'attente mène au formulaire d'inscription de la landing.
+- [ ] AC3 — La landing porte le pied de page public, avec les liens CGU et confidentialité.
+
+### Dependencies
+s01-legal-pages (layout public et pied de page). Prérequis hors story : le layout public et
+les blocs de landing ajoutés par `/ztp-design-system`.
+
+### Agentic notes
+Remplace la page provisoire `pages/home` (exception nommée de la rule layout-gabarits, à
+retirer). Le smoke E2E (`apps/web/e2e/smoke.spec.ts`) vérifie « API : ok » sur `/` : il est
+à réécrire dans cette story pour garder un parcours qui joint l'API. Tokens Bonbon seulement ;
+blocs inspirés de Magic UI, Aceternity UI et shadcn blocks, adaptés par `/ztp-design-system`,
+jamais copiés dans la story. Tutoiement. Itérer une section à la fois avec relecture du membre.
+Tant que s22 n'est pas livrée, AC2 mène à l'emplacement du formulaire : à trancher au plan
+(ordre s21 → s22, ou fusion des deux livraisons).
+
+## Story s22-waitlist-signup — S'inscrire sur la liste d'attente
+Source: docs/intents/i001-landing-waitlist.md
+
+**As a** étudiant intéressé **I want** laisser mon email pour être prévenu du lancement **so that** mon groupe et moi puissions démarrer dès l'ouverture.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un email valide avec le consentement coché enregistre une inscription en attente et envoie un email de confirmation ; la page affiche de vérifier sa boîte.
+- [ ] AC2 — Sans consentement coché, l'inscription est refusée et rien n'est enregistré ni envoyé.
+- [ ] AC3 — Le lien de confirmation passe l'inscription en confirmée ; seules les inscriptions confirmées sont comptées.
+- [ ] AC4 — Un lien de confirmation inconnu ou déjà utilisé est refusé sans rien modifier.
+- [ ] AC5 — Une deuxième inscription avec un email déjà inscrit affiche la même réponse qu'une nouvelle inscription et ne crée pas de doublon.
+
+### Dependencies
+s21-landing-page.
+
+### Agentic notes
+Risque (4) : première story qui envoie un email. Le prestataire (gratuit ou bas coût, réutilisé
+par s03) se tranche par une ADR dans cette story, derrière un port email (deux adapters :
+production + test, conventions du projet). Double opt-in pour la liste d'attente seulement :
+l'exclusion « Vérification de l'email » du PRD reste vraie pour les comptes (décision de
+périmètre de l'intention). RGPD : email seul, finalité « te prévenir du lancement » affichée à
+côté du consentement ; ne pas révéler si un email est déjà inscrit. Route publique soumise à
+la limitation de débit comme connexion et inscription (docs/architecture.md). Nouvelle table :
+migration et base dédiée de sandbox. Le nombre d'inscrits confirmés se lit hors de l'app
+(SQL ou `/ztp-ops`) : aucun écran. Suppression des adresses après le lancement et email
+d'annonce : questions reportées de l'intention, hors de cette story.
+
 ## Questions ouvertes (à trancher avant le plan de la story concernée)
 
 - **Q1 (s02, s06)** — Tranchée : fuseau du navigateur enregistré à l'inscription, mis à jour à chaque connexion (s02 AC6).

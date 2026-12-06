@@ -53,4 +53,5 @@ Choix de la stratégie de landing en session du 2026-12-06 : lancement rapide, l
 d'abord, pour recruter le panel du critère de succès 2.
 
 ## Stories
-None
+- s21-landing-page
+- s22-waitlist-signup
