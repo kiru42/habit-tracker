@@ -62,6 +62,7 @@ n'est pas `localhost` ou `127.0.0.1`, avant toute connexion
 | API billing | Webhook idempotent et tolérant au désordre : dernier état réel du prestataire (s15 AC3-4) | statut faux, premium perdu ou gardé sans payer | intégration | `apps/api/src/modules/billing/webhook-sync.int.spec.ts` (à écrire) |
 | Autorisation | **Matrice des rôles** (visiteur, utilisateur, membre G, admin G, membre d'un autre groupe) × actions (habits d'autrui, classement/fil/membres de G, retirer un membre) | fuite de données entre utilisateurs ou entre groupes | intégration (matrice) | `apps/api/src/modules/auth/access-policy.spec.ts` (à écrire) : **seul test de la matrice** ; les policies restent par module (ADR 007) |
 | Base (RLS) | Connecté en `ht_app` sans `app.user_id` : zéro ligne ; avec un contexte : ses seules lignes (ADR 007). Invariant générique, pas la matrice des rôles | un `WHERE` oublié expose les données d'un autre | intégration (filet RLS, base seule, sans API) | `apps/api/src/db/rls.spec.ts` (à écrire) |
+| Outillage de test | La configuration de test et `db:reset` refusent une base non locale | un test ou un reset efface une base distante | unitaire | `apps/api/src/common/local-database.unit.spec.ts` (existant) |
 | Bootstrap | L'API démarre, joint la base et répond sous `/api` | API injoignable après déploiement | intégration | `apps/api/src/modules/health/health.int.spec.ts` (existant) |
 | Web | Permission de notification refusée → l'app explique l'absence de rappel (s18 AC4) | l'utilisateur croit les rappels actifs | composant | `apps/web/src/features/reminders/ui/*.test.tsx` (à écrire) |
 | Web | CGU et confidentialité liées dans le pied de page public (s01 AC3) | inscription sans accès aux CGU | composant | `apps/web/src/widgets/footer/ui/footer.test.tsx` (à écrire) |
@@ -86,3 +87,4 @@ signifie que le test nomme la règle sans l'exercer.
 | Date | Règle | Neutralisation | Fichier lancé | Rouges avant correction | Rouges après correction |
 |---|---|---|---|---|---|
 | 2026-12-06 | Bootstrap : l'API joint la base | ligne `await this.health.pingDatabase();` supprimée dans `health.controller.ts` | `apps/api/src/modules/health/health.int.spec.ts` | 0 (seul cas : base joignable) | 1 sur 2 (`× ne répond pas 200 quand la base ne répond pas`), code restauré, `git diff --exit-code` 0 |
+| 2026-12-06 | Outillage de test : garde base locale | garde neutralisée dans `local-database.ts` | `apps/api/src/common/local-database.unit.spec.ts` | — | 1 sur 3 (`× refuse un hôte non local`), code restauré, `git diff --exit-code` 0 |

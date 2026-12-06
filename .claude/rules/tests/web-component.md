@@ -15,7 +15,7 @@ paths:
 ## Comment
 - Fichier `<composant>.test.tsx` à côté du composant, dans `apps/web/src/`.
 - Vitest + Testing Library + jsdom ; rendu dans `createMemoryRouter` avec un loader fourni par
-  le test. Exemple : `apps/web/src/pages/home/ui/home-page.test.tsx`.
+  le test.
 - Requêtes accessibles (`getByRole`, `getByLabel`, `findByText`) ; ni réseau ni API réelle.
 
 ## Pas ici
