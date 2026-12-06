@@ -29,8 +29,10 @@ describe('GET /api/health', () => {
   });
 });
 
-// La sonde doit vraiment joindre la base : une base locale injoignable (port fermé) ne
-// répond pas 200. Sans mock : la même application, montée sur une URL qui ne mène à rien.
+// La sonde doit vraiment joindre la base : une base locale injoignable (port fermé) fait
+// répondre 500 (Nest sans filtre d'exception : l'erreur non-HTTP de Drizzle devient 500).
+// Un 404 (route ou préfixe cassé) rend ce test rouge. Sans mock : la même application,
+// montée sur une URL qui ne mène à rien.
 describe('GET /api/health, base injoignable', () => {
   const originalUrl = process.env.DATABASE_URL;
   let app: INestApplication;
@@ -49,8 +51,8 @@ describe('GET /api/health, base injoignable', () => {
     else process.env.DATABASE_URL = originalUrl;
   });
 
-  it('ne répond pas 200 quand la base ne répond pas', async () => {
+  it('répond 500 quand la base ne répond pas', async () => {
     const response = await request(app.getHttpServer()).get('/api/health');
-    expect(response.status).not.toBe(200);
+    expect(response.status).toBe(500);
   });
 });
