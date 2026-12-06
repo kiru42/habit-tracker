@@ -22,6 +22,21 @@ tout autre agent les lit avant d'éditer un fichier de la zone. La table « Zone
 ¹ Aucun `schema.ts` de module n'existe encore : ce glob ne correspond à aucun fichier
 suivi tant qu'aucune story n'a créé de table.
 
+## Tests
+
+La stratégie couvre tous les tests ; chaque couche a sa rule, aux globs disjoints : un fichier
+de test relève d'une seule rule de couche, et son suffixe dit laquelle.
+
+| Règle | Couvre | Paths | À lire quand |
+|---|---|---|---|
+| [strategie](.claude/rules/tests/strategie.md) | niveaux, définition de fini, règles à protéger avec leur niveau et leur fichier | `**/*.spec.ts`, `**/*.test.tsx`, `**/apps/web/e2e/**` | avant de choisir où tester une règle |
+| [api-domain](.claude/rules/tests/api-domain.md) | invariants purs du domaine, sans Nest, base, repository ni mock | `**/apps/api/src/modules/**/*.unit.spec.ts` | avant d'écrire un test unitaire API |
+| [api-integration](.claude/rules/tests/api-integration.md) | route HTTP sur `setupApp()` et vraie base, seulement quand SQL l'exige ; pas la matrice des rôles | `**/apps/api/src/modules/**/*.int.spec.ts` | avant d'écrire un test d'intégration API |
+| [access-policy](.claude/rules/tests/access-policy.md) | seul lieu de la matrice des rôles × actions | `**/apps/api/src/modules/auth/access-policy.spec.ts` | quand une story ajoute un rôle, une action ou une policy |
+| [db-rls](.claude/rules/tests/db-rls.md) | filet RLS en `ht_app` sans l'API ; pas la matrice des rôles | `**/apps/api/src/db/**/*.spec.ts` | quand une story ajoute une table à données utilisateur |
+| [web-component](.claude/rules/tests/web-component.md) | composant de l'app à logique propre sur un parcours clé | `**/apps/web/src/**/*.test.tsx` | avant d'écrire un test de composant web |
+| [web-e2e](.claude/rules/web-e2e.md) | parcours Playwright, un au plus par story, lancé au ship | `**/apps/web/e2e/**` | avant d'écrire ou modifier un spec E2E |
+
 ## Les trois pistes
 
 | Piste | API | Web |
