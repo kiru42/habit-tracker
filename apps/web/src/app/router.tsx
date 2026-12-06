@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { HomePage, homeLoader } from '@/pages/home';
 import {
   DisplayNameFormSamplePage,
+  DocumentSamplePage,
   GroupDetailSamplePage,
   GroupsListSamplePage,
   HabitDetailSamplePage,
@@ -11,6 +12,7 @@ import {
   sampleAccount,
 } from '@/pages/template-samples';
 import { AppShell, type AppAccount, type AppTab } from '@/shared/ui/app-shell';
+import { PublicShell, type PublicLink } from '@/shared/ui/public-shell';
 
 // Pages d'exemple des gabarits (docs/design-system.md), sous le layout `AppShell`.
 // Développement seulement : en production, `import.meta.env.DEV` vaut false et ces routes
@@ -32,6 +34,12 @@ const sampleAccountMenu: AppAccount = {
   ],
 };
 
+// Liens du pied de page public d'exemple ; les vraies pages légales arrivent avec s01.
+const samplePublicLinks: PublicLink[] = [
+  { to: '/gabarits/document', label: 'CGU' },
+  { to: '/gabarits/document/autre', label: 'Confidentialité' },
+];
+
 const templateSampleRoutes: RouteObject[] = [
   {
     element: <AppShell tabs={sampleTabs} account={sampleAccountMenu} />,
@@ -42,6 +50,13 @@ const templateSampleRoutes: RouteObject[] = [
       { path: '/gabarits/groupes/detail', Component: GroupDetailSamplePage },
       { path: '/gabarits/habits/nouvelle', Component: HabitFormSamplePage },
       { path: '/gabarits/profil/nom', Component: DisplayNameFormSamplePage },
+    ],
+  },
+  {
+    element: <PublicShell links={samplePublicLinks} />,
+    children: [
+      { path: '/gabarits/document', Component: DocumentSamplePage },
+      { path: '/gabarits/document/autre', Component: DocumentSamplePage },
     ],
   },
 ];
